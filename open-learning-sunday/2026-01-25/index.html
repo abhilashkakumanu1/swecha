@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open Source Session - Abhilash Kakumanu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .slide.active {
+        display: block !important;
+        animation: slideIn 0.5s ease-out;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+      .demo-badge {
+        animation: pulse 2s infinite;
+      }
+    </style>
+  </head>
+  <body
+    class="bg-gradient-to-br from-purple-600 via-purple-700 to-indigo-800 min-h-screen overflow-hidden"
+  >
+    <!-- Slide Counter -->
+    <div
+      class="fixed top-6 right-6 bg-white/90 backdrop-blur px-6 py-3 rounded-full shadow-lg z-50"
+    >
+      <span class="text-purple-600 font-bold text-lg">
+        <span id="currentSlide">1</span> / <span id="totalSlides">24</span>
+      </span>
+    </div>
+
+    <!-- Arrow Keys Hint -->
+    <div class="fixed bottom-6 right-6 text-white/70 text-sm">
+      ← → Arrow keys to navigate
+    </div>
+
+    <!-- Slides Container -->
+    <div class="flex items-center justify-center min-h-screen p-8">
+      <!-- Slide 1: Introduction -->
+      <div
+        class="slide active hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1
+          class="text-6xl font-bold text-purple-600 mb-8 border-b-4 border-indigo-500 pb-4"
+        >
+          👋 Who Am I?
+        </h1>
+        <!-- <img
+          src="https://i.imgflip.com/2/7sp5.jpg"
+          alt="Mechanical Engineer Coding"
+          class="mx-auto my-8 rounded-xl shadow-lg max-h-80"
+        /> -->
+        <ul class="space-y-4 text-2xl">
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3">✓</span> Started:
+            Mechanical Engineering @ NITK Surathkal
+          </li>
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3">✓</span> Now: Backend +
+            DevOps @ Fountane (5+ years)
+          </li>
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3">✓</span> Stack:
+            Node.js, AWS, Terraform, Microservices
+          </li>
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3">✓</span>
+            <span class="bg-yellow-200 px-2">Why I'm here:</span> I wish someone
+            showed me this in 2nd year!
+          </li>
+        </ul>
+      </div>
+
+      <!-- Slide 2: Mission -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-12">
+          🎯 Today's Mission
+        </h1>
+        <ul class="space-y-6 text-2xl my-16">
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3 text-3xl">✓</span> Clone
+            & run a REAL open source project
+          </li>
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3 text-3xl">✓</span>
+            Understand any codebase on GitHub
+          </li>
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3 text-3xl">✓</span> Learn
+            when AI helps (and when it doesn't)
+          </li>
+          <li class="flex items-start">
+            <span class="text-purple-600 font-bold mr-3 text-3xl">✓</span> Make
+            your first contribution
+          </li>
+        </ul>
+        <p
+          class="text-center text-3xl font-bold text-purple-600 mt-16 bg-purple-100 py-6 rounded-2xl"
+        >
+          By the end: You'll know how to read ANY code on GitHub 🚀
+        </p>
+      </div>
+
+      <!-- Slide 3: Terminal Basics -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          💻 Terminal Basics
+        </h1>
+        <span
+          class="demo-badge inline-block bg-red-500 text-white px-6 py-3 rounded-full font-bold text-xl mb-6"
+          >DEMO TIME</span
+        >
+        <pre
+          class="bg-gray-900 text-green-400 p-8 rounded-2xl text-xl leading-relaxed overflow-x-auto"
+        >
+# Where am I?
+pwd
+
+# What's here?
+ls -la
+
+# Move around
+cd Documents
+cd ..
+
+# Create/delete
+mkdir test-project
+touch test.txt
+rm test.txt</pre
+        >
+        <div
+          class="bg-yellow-100 border-l-4 border-yellow-500 p-6 mt-8 rounded-r-xl"
+        >
+          <p class="text-xl">
+            <strong>Pro tip:</strong> Use
+            <code class="bg-yellow-200 px-2 py-1 rounded">Tab</code> for
+            autocomplete. Saves HOURS!
+          </p>
+        </div>
+      </div>
+
+      <!-- Slide 4: Tools Check -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          🔧 Essential Tools Check
+        </h1>
+        <pre
+          class="bg-gray-900 text-green-400 p-8 rounded-2xl text-xl leading-relaxed"
+        >
+# Check Node.js
+node --version
+
+# Check Git
+git --version
+
+# Check VS Code
+code --version</pre
+        >
+        <div class="text-center mt-16">
+          <p class="text-2xl">If these don't work → we'll fix later.</p>
+          <p class="text-3xl font-bold text-purple-600 mt-4">
+            For now, <span class="bg-yellow-200 px-3 py-1">just watch!</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Slide 5: VS Code Magic -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          ⚡ VS Code Magic
+        </h1>
+        <div class="grid grid-cols-2 gap-6 mb-8">
+          <div class="bg-purple-50 p-6 rounded-xl border-l-4 border-purple-600">
+            <h2 class="text-2xl font-bold mb-4">Keyboard Shortcuts</h2>
+            <ul class="space-y-2 text-lg">
+              <li>
+                <code class="bg-purple-200 px-2 py-1 rounded">Ctrl+P</code> →
+                Quick file search
+              </li>
+              <li>
+                <code class="bg-purple-200 px-2 py-1 rounded"
+                  >Ctrl+Shift+P</code
+                >
+                → Command palette
+              </li>
+              <li>
+                <code class="bg-purple-200 px-2 py-1 rounded">Ctrl+D</code> →
+                Multi-cursor
+              </li>
+              <li>
+                <code class="bg-purple-200 px-2 py-1 rounded">Ctrl+/</code> →
+                Comment
+              </li>
+            </ul>
+          </div>
+          <div class="bg-indigo-50 p-6 rounded-xl border-l-4 border-indigo-600">
+            <h2 class="text-2xl font-bold mb-4">Extensions</h2>
+            <ul class="space-y-2 text-lg">
+              <li>✓ GitLens</li>
+              <li>✓ ESLint</li>
+              <li>✓ Prettier</li>
+              <li>✓ Thunder Client</li>
+            </ul>
+          </div>
+        </div>
+        <!-- <img
+          src="https://i.imgflip.com/7kqyen.jpg"
+          alt="Multi-cursor"
+          class="mx-auto rounded-xl shadow-lg max-h-64"
+        /> -->
+      </div>
+
+      <!-- Slide 6: The Project -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          🚀 Our Project: Hoppscotch
+        </h1>
+        <div class="grid grid-cols-2 gap-8">
+          <div class="bg-purple-50 p-6 rounded-xl">
+            <h2 class="text-2xl font-bold mb-4 text-purple-700">What is it?</h2>
+            <ul class="space-y-3 text-lg">
+              <li>✓ Open source API testing tool</li>
+              <li>✓ 64,000+ GitHub stars ⭐</li>
+              <li>✓ 750,000+ developers use it</li>
+              <li>✓ Built with Vue.js/TypeScript</li>
+            </ul>
+          </div>
+          <div class="bg-indigo-50 p-6 rounded-xl">
+            <h2 class="text-2xl font-bold mb-4 text-indigo-700">Why this?</h2>
+            <ul class="space-y-3 text-lg">
+              <li>✓ Beginner-friendly labels</li>
+              <li>✓ Real-world patterns</li>
+              <li>✓ Active community</li>
+              <li>✓ You can USE it!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="text-center mt-8 bg-gray-100 py-6 rounded-xl">
+          <code class="text-2xl font-mono"
+            >github.com/hoppscotch/hoppscotch</code
+          >
+        </div>
+      </div>
+
+      <!-- Slide 7: Clone It -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">📦 Clone It!</h1>
+        <span
+          class="demo-badge inline-block bg-red-500 text-white px-6 py-3 rounded-full font-bold text-xl mb-6"
+          >DEMO TIME</span
+        >
+        <pre
+          class="bg-gray-900 text-green-400 p-8 rounded-2xl text-xl leading-relaxed"
+        >
+# 1. Go to projects folder
+cd ~/Documents/projects
+
+# 2. Clone
+git clone https://github.com/hoppscotch/hoppscotch.git
+
+# 3. Enter
+cd hoppscotch
+
+# 4. Open in VS Code
+code .</pre
+        >
+        <div
+          class="bg-green-100 border-l-4 border-green-500 p-6 mt-8 rounded-r-xl text-center"
+        >
+          <p class="text-2xl font-bold">
+            Golden Rule: ALWAYS read README.md first!
+          </p>
+        </div>
+      </div>
+
+      <!-- Slide 8: Project Structure -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          📁 Project Structure
+        </h1>
+        <pre
+          class="bg-gray-900 text-green-400 p-8 rounded-2xl text-xl leading-relaxed overflow-x-auto"
+        >
+hoppscotch/
+├── .github/              ← CI/CD workflows
+├── packages/
+│   ├── hoppscotch-app/       ← Main app
+│   ├── hoppscotch-backend/   ← Backend API
+│   └── hoppscotch-cli/       ← CLI tool
+├── package.json          ← Dependencies
+├── README.md             ← START HERE
+└── CONTRIBUTING.md       ← Contribution guide</pre
+        >
+        <div class="bg-blue-100 p-6 mt-8 rounded-xl text-center">
+          <p class="text-2xl">
+            <strong>Monorepo:</strong> Multiple related packages in one repo
+          </p>
+        </div>
+      </div>
+
+      <!-- Slide 9: package.json -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          📄 Reading package.json
+        </h1>
+        <pre
+          class="bg-gray-900 text-green-400 p-8 rounded-2xl text-xl leading-relaxed"
+        >
+{
+  "scripts": {
+    "dev": "pnpm run dev:app",
+    "build": "pnpm run build:app",
+    "test": "vitest"
+  },
+  "dependencies": {
+    "vue": "^3.3.0",
+    "typescript": "^5.0.0"
+  }
+}</pre
+        >
+        <div class="text-center mt-12">
+          <p class="text-3xl font-bold">Scripts = Shortcuts</p>
+          <p class="text-2xl mt-4">
+            Instead of long commands →
+            <code class="bg-gray-200 px-4 py-2 rounded">pnpm run dev</code>
+          </p>
+        </div>
+      </div>
+
+      <!-- Slide 10: Setup -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">⚙️ Setup</h1>
+        <span
+          class="demo-badge inline-block bg-red-500 text-white px-6 py-3 rounded-full font-bold text-xl mb-6"
+          >DEMO TIME</span
+        >
+        <pre
+          class="bg-gray-900 text-green-400 p-8 rounded-2xl text-lg leading-relaxed"
+        >
+# 1. Install pnpm (fast npm alternative)
+npm install -g pnpm
+
+# 2. Install dependencies
+pnpm install
+
+# 3. Copy environment file
+cp .env.example .env
+
+# 4. Run dev server
+pnpm run dev</pre
+        >
+        <p class="text-center text-2xl mt-8">
+          Wait for it... Browser opens at
+          <code class="bg-gray-200 px-3 py-1 rounded">localhost:3000</code> 🚀
+        </p>
+        <!-- <img
+          src="https://i.redd.it/tfugj4n3l6ez.png"
+          alt="npm install"
+          class="mx-auto mt-6 rounded-xl shadow-lg max-h-52"
+        /> -->
+      </div>
+
+      <!-- Slide 11: Understanding Code -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full overflow-auto"
+        style="max-height: 90vh"
+      >
+        <h1 class="text-5xl font-bold text-purple-600 mb-6">
+          🔍 Understanding the Code
+        </h1>
+        <p class="text-lg mb-4">
+          <code class="bg-gray-200 px-2 py-1 rounded"
+            >packages/hoppscotch-app/src/components/http/Request.vue</code
+          >
+        </p>
+        <pre
+          class="bg-gray-900 text-green-400 p-6 rounded-2xl text-base leading-relaxed overflow-x-auto"
+        >
+&lt;template&gt;
+  &lt;div class="request-section"&gt;
+    &lt;input v-model="url" placeholder="Enter URL" /&gt;
+    &lt;button @click="sendRequest"&gt;Send&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import { ref } from 'vue'
+
+const url = ref('')
+const sendRequest = async () => {
+  // API call logic
+}
+&lt;/script&gt;</pre
+        >
+        <ul class="mt-6 space-y-2 text-lg">
+          <li>
+            ✓ <code class="bg-purple-200 px-2 py-1 rounded">v-model</code> →
+            Two-way data binding
+          </li>
+          <li>
+            ✓ <code class="bg-purple-200 px-2 py-1 rounded">@click</code> →
+            Event handler
+          </li>
+          <li>
+            ✓ <code class="bg-purple-200 px-2 py-1 rounded">ref</code> →
+            Reactive variable
+          </li>
+        </ul>
+      </div>
+
+      <!-- Slide 12: API Flow -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          🔄 API Call Flow
+        </h1>
+        <div class="bg-purple-50 p-10 rounded-2xl">
+          <ol class="space-y-6 text-2xl">
+            <li class="flex items-center">
+              <span
+                class="bg-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >1</span
+              >
+              User enters URL
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >2</span
+              >
+              Clicks "Send" button
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >3</span
+              >
+              <code class="bg-purple-200 px-2 py-1 rounded">sendRequest()</code>
+              runs
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >4</span
+              >
+              Makes HTTP request
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-purple-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >5</span
+              >
+              Shows response
+            </li>
+          </ol>
+        </div>
+        <p class="text-center text-2xl mt-10 font-bold">
+          Clean separation: Template + Script + Style
+        </p>
+      </div>
+
+      <!-- Slide 13: When to Use AI -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          🤖 When to Use AI
+        </h1>
+        <div class="grid grid-cols-2 gap-6 mb-6">
+          <div class="bg-green-50 p-6 rounded-xl border-l-4 border-green-500">
+            <h2 class="text-2xl font-bold text-green-700 mb-4">✅ GOOD Uses</h2>
+            <ul class="space-y-2 text-lg">
+              <li>"Explain this error: [paste]"</li>
+              <li>"What does ref() do?"</li>
+              <li>"Setup MongoDB"</li>
+            </ul>
+          </div>
+          <div class="bg-red-50 p-6 rounded-xl border-l-4 border-red-500">
+            <h2 class="text-2xl font-bold text-red-700 mb-4">❌ BAD Uses</h2>
+            <ul class="space-y-2 text-lg">
+              <li>"Build entire app"</li>
+              <li>Copy without understanding</li>
+              <li>"Fix" [500 lines]</li>
+            </ul>
+          </div>
+        </div>
+        <!-- <img
+          src="https://i.imgflip.com/7sp5k9.jpg"
+          alt="AI"
+          class="mx-auto rounded-xl shadow-lg max-h-48 mb-4"
+        /> -->
+        <p class="text-center text-2xl font-bold text-purple-600">
+          AI = Senior dev who explains, NOT code generator
+        </p>
+      </div>
+
+      <!-- Slide 14: Testing App -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          🧪 Testing the App
+        </h1>
+        <span
+          class="demo-badge inline-block bg-red-500 text-white px-6 py-3 rounded-full font-bold text-xl mb-6"
+          >DEMO TIME</span
+        >
+        <div class="bg-indigo-50 p-10 rounded-2xl">
+          <ol class="space-y-5 text-2xl">
+            <li class="flex items-center">
+              <span
+                class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >1</span
+              >
+              Open
+              <code class="bg-indigo-200 px-2 py-1 rounded"
+                >localhost:3000</code
+              >
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >2</span
+              >
+              Enter:
+              <code class="bg-indigo-200 px-2 py-1 rounded text-sm"
+                >https://api.github.com/users/github</code
+              >
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >3</span
+              >
+              Click Send
+            </li>
+            <li class="flex items-center">
+              <span
+                class="bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center mr-4 font-bold"
+                >4</span
+              >
+              See response JSON! 🎉
+            </li>
+          </ol>
+        </div>
+        <p class="text-center text-2xl mt-10 font-bold">
+          UI → Logic → API → Response
+        </p>
+      </div>
+
+      <!-- Slide 15: Finding Issues -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          🔍 Finding Good First Issues
+        </h1>
+        <p class="text-2xl mb-4">Search on GitHub:</p>
+        <pre class="bg-gray-900 text-green-400 p-6 rounded-2xl text-xl">
+repo:hoppscotch/hoppscotch label:"good first issue"</pre
+        >
+        <h2 class="text-3xl font-bold mt-10 mb-4">What to look for:</h2>
+        <ul class="space-y-3 text-2xl">
+          <li>✓ Clear description</li>
+          <li>✓ "good first issue" label</li>
+          <li>✓ Recent activity</li>
+          <li>✓ Helpful maintainers</li>
+        </ul>
+        <p class="mt-10 text-xl">
+          <strong>Other sites:</strong> goodfirstissue.dev, up-for-grabs.net
+        </p>
+      </div>
+
+      <!-- Slide 16: Contribution Workflow -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full overflow-auto"
+        style="max-height: 90vh"
+      >
+        <h1 class="text-5xl font-bold text-purple-600 mb-6">
+          🔀 Contribution Workflow
+        </h1>
+        <pre
+          class="bg-gray-900 text-green-400 p-6 rounded-2xl text-base leading-relaxed"
+        >
+# 1. Fork on GitHub (click Fork button)
+
+# 2. Clone YOUR fork
+git clone https://github.com/YOUR-USERNAME/hoppscotch.git
+
+# 3. Create branch
+git checkout -b fix-typo-readme
+
+# 4. Make changes (edit files)
+
+# 5. Commit
+git add README.md
+git commit -m "docs: fix typo in installation"
+
+# 6. Push
+git push origin fix-typo-readme
+
+# 7. Open Pull Request on GitHub</pre
+        >
+      </div>
+
+      <!-- Slide 17: Commit Messages -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          📝 Good Commit Messages
+        </h1>
+        <pre
+          class="bg-gray-900 text-green-400 p-6 rounded-2xl text-xl leading-relaxed"
+        >
+type: short description
+
+Types:
+  feat: new feature
+  fix: bug fix
+  docs: documentation
+  style: formatting
+  refactor: code restructure
+  test: adding tests</pre
+        >
+        <h2 class="text-3xl font-bold mt-8 mb-4">Example:</h2>
+        <pre
+          class="bg-gray-900 text-green-400 p-6 rounded-2xl text-lg leading-relaxed"
+        >
+docs: add Telugu translation to README
+
+- Added te_IN language support
+- Translated installation instructions</pre
+        >
+      </div>
+
+      <!-- Slide 18: Writing PRs -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          📬 Writing a Good PR
+        </h1>
+        <pre
+          class="bg-gray-900 text-green-400 p-6 rounded-2xl text-lg leading-relaxed"
+        >
+## What Changed
+Fixed typo in README installation section
+
+## Why
+Command was missing --save flag which 
+confused beginners
+
+## Testing
+- Verified README renders correctly
+- Tested corrected command locally
+
+Fixes #123</pre
+        >
+        <p class="text-center text-3xl font-bold text-purple-600 mt-8">
+          Make reviewer's job easy!
+        </p>
+        <!-- <img
+          src="https://preview.redd.it/checking-my-github-for-a-pr-merge-v0-53te1urga0qb1.jpg"
+          alt="PR"
+          class="mx-auto mt-6 rounded-xl shadow-lg max-h-48"
+        /> -->
+      </div>
+
+      <!-- Slide 19: Beyond Code -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-12">🌟 Beyond Code</h1>
+        <ul class="space-y-5 text-2xl">
+          <li class="flex items-start">
+            <span class="text-3xl mr-4">📝</span> Improving documentation
+          </li>
+          <li class="flex items-start">
+            <span class="text-3xl mr-4">🐛</span> Reporting bugs
+          </li>
+          <li class="flex items-start">
+            <span class="text-3xl mr-4">💬</span> Helping in discussions
+          </li>
+          <li class="flex items-start">
+            <span class="text-3xl mr-4">🌍</span> Translating to Telugu/Hindi
+          </li>
+          <li class="flex items-start">
+            <span class="text-3xl mr-4">⭐</span> Starring projects you use
+          </li>
+          <li class="flex items-start">
+            <span class="text-3xl mr-4">🎨</span> Design improvements
+          </li>
+        </ul>
+        <p
+          class="text-center text-3xl font-bold text-indigo-700 mt-12 bg-indigo-100 py-6 rounded-2xl"
+        >
+          Not just for coders!
+        </p>
+      </div>
+
+      <!-- Slide 20: Action Items -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-10">
+          ✅ Your Action Items
+        </h1>
+        <div class="grid grid-cols-2 gap-8">
+          <div class="bg-purple-50 p-8 rounded-xl border-l-4 border-purple-600">
+            <h2 class="text-3xl font-bold mb-6">This Week</h2>
+            <ol class="space-y-4 text-xl list-decimal list-inside">
+              <li>Clone Hoppscotch and run it</li>
+              <li>Read codebase for 30 mins</li>
+              <li>Find ONE "good first issue"</li>
+            </ol>
+          </div>
+          <div class="bg-indigo-50 p-8 rounded-xl border-l-4 border-indigo-600">
+            <h2 class="text-3xl font-bold mb-6">This Month</h2>
+            <ol class="space-y-4 text-xl list-decimal list-inside">
+              <li>Make your first PR</li>
+              <li>Build one small feature</li>
+              <li>Share your learning</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 21: Resources -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-10">📚 Resources</h1>
+        <div class="grid grid-cols-3 gap-6">
+          <div class="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-600">
+            <h2 class="text-xl font-bold mb-4">Learning</h2>
+            <ul class="space-y-2 text-lg">
+              <li>• roadmap.sh</li>
+              <li>• MDN Web Docs</li>
+              <li>• freeCodeCamp</li>
+            </ul>
+          </div>
+          <div class="bg-green-50 p-6 rounded-xl border-l-4 border-green-600">
+            <h2 class="text-xl font-bold mb-4">Open Source</h2>
+            <ul class="space-y-2 text-lg">
+              <li>• goodfirstissue.dev</li>
+              <li>• opensource.guide</li>
+            </ul>
+          </div>
+          <div class="bg-purple-50 p-6 rounded-xl border-l-4 border-purple-600">
+            <h2 class="text-xl font-bold mb-4">Connect</h2>
+            <ul class="space-y-2 text-base">
+              <li>• /in/abhilash1998</li>
+              <li>• /abhilashkakumanu1</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 22: Final Thoughts -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">
+          💭 Final Thoughts
+        </h1>
+        <!-- <img
+          src="https://i.imgflip.com/8syzqe.jpg"
+          alt="Journey"
+          class="mx-auto rounded-xl shadow-lg max-h-64 mb-8"
+        /> -->
+        <ul class="space-y-4 text-2xl">
+          <li>✓ Reading code > Writing code (initially)</li>
+          <li>✓ Start small → typos count!</li>
+          <li>✓ Consistency > Intensity</li>
+          <li>✓ Build in public</li>
+        </ul>
+        <div class="bg-purple-100 p-8 rounded-2xl mt-10 text-center">
+          <p class="text-3xl font-bold text-purple-700">
+            You don't need to know everything.
+          </p>
+          <p class="text-3xl font-bold text-purple-700 mt-2">
+            You need to know how to LEARN anything.
+          </p>
+          <p class="text-4xl mt-6">
+            💪 Open source is your gym. Start lifting!
+          </p>
+        </div>
+      </div>
+
+      <!-- Slide 23: Q&A -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full overflow-auto"
+        style="max-height: 90vh"
+      >
+        <h1 class="text-6xl font-bold text-purple-600 mb-8">❓ Q&A Time!</h1>
+        <div class="space-y-4">
+          <div class="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-600">
+            <p class="text-xl font-bold mb-2">
+              Q: What if my PR gets rejected?
+            </p>
+            <p class="text-lg">
+              A: Normal! Ask feedback, learn, retry. My first 3 PRs were
+              rejected.
+            </p>
+          </div>
+          <div class="bg-green-50 p-6 rounded-xl border-l-4 border-green-600">
+            <p class="text-xl font-bold mb-2">
+              Q: Do I need DSA for open source?
+            </p>
+            <p class="text-lg">
+              A: Not for most projects. Focus on learning by doing.
+            </p>
+          </div>
+          <div class="bg-purple-50 p-6 rounded-xl border-l-4 border-purple-600">
+            <p class="text-xl font-bold mb-2">Q: Big projects like React?</p>
+            <p class="text-lg">A: Start small. Contribute to tools YOU use.</p>
+          </div>
+          <div class="bg-yellow-50 p-6 rounded-xl border-l-4 border-yellow-600">
+            <p class="text-xl font-bold mb-2">Q: How much time?</p>
+            <p class="text-lg">
+              A: Even 2-3 hours/week is enough. Quality > quantity.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 24: Thank You -->
+      <div
+        class="slide hidden bg-white rounded-3xl shadow-2xl p-12 max-w-5xl w-full"
+      >
+        <h1 class="text-7xl font-bold text-center text-purple-600 mb-10">
+          🙏 Thank You!
+        </h1>
+        <div class="bg-purple-100 p-8 rounded-2xl text-center mb-8">
+          <p class="text-3xl font-bold text-purple-700">
+            DM me when you make your first PR
+          </p>
+          <p class="text-3xl font-bold text-purple-700 mt-2">
+            - I'll review it!
+          </p>
+        </div>
+        <p class="text-center text-2xl mb-8">abhilashkakumanu1@gmail.com</p>
+        <!-- <img
+          src="https://i.imgflip.com/92o8sx.jpg"
+          alt="Thank you"
+          class="mx-auto rounded-xl shadow-lg max-h-64 mb-8"
+        /> -->
+        <div class="text-center space-y-4 text-xl">
+          <p><strong>LinkedIn:</strong> linkedin.com/in/abhilash1998</p>
+          <p><strong>GitHub:</strong> github.com/abhilashkakumanu1</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div
+      class="fixed bottom-8 left-1/2 transform -translate-x-1/2 flex gap-4 z-50"
+    >
+      <button
+        id="prevBtn"
+        onclick="changeSlide(-1)"
+        class="bg-white hover:bg-purple-600 hover:text-white text-purple-600 font-bold px-8 py-4 rounded-full shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed text-xl"
+      >
+        ← Previous
+      </button>
+      <button
+        id="nextBtn"
+        onclick="changeSlide(1)"
+        class="bg-white hover:bg-purple-600 hover:text-white text-purple-600 font-bold px-8 py-4 rounded-full shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed text-xl"
+      >
+        Next →
+      </button>
+    </div>
+
+    <script>
+      let currentSlide = 0;
+      const slides = document.querySelectorAll(".slide");
+      const totalSlides = slides.length;
+
+      document.getElementById("totalSlides").textContent = totalSlides;
+
+      function showSlide(n) {
+        slides.forEach((slide) => slide.classList.remove("active"));
+
+        if (n >= slides.length) {
+          currentSlide = slides.length - 1;
+        } else if (n < 0) {
+          currentSlide = 0;
+        } else {
+          currentSlide = n;
+        }
+
+        slides[currentSlide].classList.add("active");
+        document.getElementById("currentSlide").textContent = currentSlide + 1;
+
+        document.getElementById("prevBtn").disabled = currentSlide === 0;
+        document.getElementById("nextBtn").disabled =
+          currentSlide === slides.length - 1;
+      }
+
+      function changeSlide(direction) {
+        showSlide(currentSlide + direction);
+      }
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          changeSlide(-1);
+        } else if (e.key === "ArrowRight") {
+          changeSlide(1);
+        }
+      });
+
+      showSlide(0);
+    </script>
+  </body>
+</html>
