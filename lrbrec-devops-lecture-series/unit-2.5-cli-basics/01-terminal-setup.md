@@ -122,18 +122,16 @@ command [options] [arguments]
 
 ```bash
 ls -la /home
-│   │   │
-│   │   └── argument: what to list (directory path)
-│   └────── options: -l (long format) -a (all files)
-└────────── command: list directory contents
+│  │   └──── argument: what to list (directory path)
+│  └──────── options: -l (long format) -a (all files)
+└─────────── command: list directory contents
 
 docker run -d -p 8080:80 nginx
-│       │   │  │         │
-│       │   │  │         └── argument: image name
-│       │   │  └──────────── option: port mapping
-│       │   └─────────────── option: detached mode
-│       └─────────────────── subcommand: run a container
-└─────────────────────────── command: docker CLI
+│      │   │  │         └──── argument: image name
+│      │   │  └────────────── option: port mapping
+│      │   └───────────────── option: detached mode
+│      └───────────────────── subcommand: run a container
+└──────────────────────────── command: docker CLI
 ```
 
 ### Option Formats
