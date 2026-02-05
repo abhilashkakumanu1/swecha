@@ -32,35 +32,50 @@ This is an **intensive, hands-on bootcamp-style** DevOps course inspired by [Fro
 
 ---
 
-## 📂 Repository Structure
+## � Table of Contents
 
-```
-lrbrec-devops-lecture-series/
-├── README.md                    # You are here!
-├── unit-2.5-cli-basics/         # CLI fundamentals (before Unit 3)
-│   ├── 01-terminal-setup.md
-│   └── 02-essential-commands.md
-├── unit-3-ci/                   # Continuous Integration
-│   ├── 01-intro-to-ci.md
-│   ├── 02-jenkins-fundamentals.md
-│   ├── 03-github-actions.md
-│   ├── 04-gitlab-ci.md
-│   └── 05-hands-on-labs.md
-├── unit-4-cd/                   # Continuous Delivery
-│   ├── 01-intro-to-cd.md
-│   ├── 02-docker-fundamentals.md
-│   ├── 03-docker-compose.md
-│   ├── 04-testing-selenium.md
-│   └── 05-hands-on-labs.md
-├── unit-5-config-mgmt/          # Configuration Management
-│   ├── 01-ansible-basics.md
-│   ├── 02-kubernetes-intro.md
-│   ├── 03-hands-on-labs.md
-│   └── 04-puppet-chef-overview.md
-└── resources/
-    ├── setup-guide.md
-    └── cheatsheets.md
-```
+### 🖥️ Unit 2.5: CLI Basics
+
+| # | Topic | Link |
+|---|-------|------|
+| 1 | Terminal Setup (iTerm + Oh My ZSH) | [01-terminal-setup.md](unit-2.5-cli-basics/01-terminal-setup.md) |
+| 2 | Essential Commands | [02-essential-commands.md](unit-2.5-cli-basics/02-essential-commands.md) |
+
+### 🔄 Unit 3: Continuous Integration (CI)
+
+| # | Topic | Link |
+|---|-------|------|
+| 1 | Introduction to CI | [01-intro-to-ci.md](unit-3-ci/01-intro-to-ci.md) |
+| 2 | Jenkins Fundamentals | [02-jenkins-fundamentals.md](unit-3-ci/02-jenkins-fundamentals.md) |
+| 3 | GitHub Actions | [03-github-actions.md](unit-3-ci/03-github-actions.md) |
+| 4 | GitLab CI | [04-gitlab-ci.md](unit-3-ci/04-gitlab-ci.md) |
+| 5 | Hands-on Labs | [05-hands-on-labs.md](unit-3-ci/05-hands-on-labs.md) |
+
+### 🚀 Unit 4: Continuous Delivery (CD)
+
+| # | Topic | Link |
+|---|-------|------|
+| 1 | Introduction to CD | [01-intro-to-cd.md](unit-4-cd/01-intro-to-cd.md) |
+| 2 | Docker Fundamentals | [02-docker-fundamentals.md](unit-4-cd/02-docker-fundamentals.md) |
+| 3 | Docker Compose | [03-docker-compose.md](unit-4-cd/03-docker-compose.md) |
+| 4 | Testing with Selenium | [04-testing-selenium.md](unit-4-cd/04-testing-selenium.md) |
+| 5 | Hands-on Labs | [05-hands-on-labs.md](unit-4-cd/05-hands-on-labs.md) |
+
+### ⚙️ Unit 5: Configuration Management
+
+| # | Topic | Link |
+|---|-------|------|
+| 1 | Ansible Basics | [01-ansible-basics.md](unit-5-config-mgmt/01-ansible-basics.md) |
+| 2 | Kubernetes Introduction | [02-kubernetes-intro.md](unit-5-config-mgmt/02-kubernetes-intro.md) |
+| 3 | Hands-on Labs | [03-hands-on-labs.md](unit-5-config-mgmt/03-hands-on-labs.md) |
+| 4 | Puppet & Chef Overview | [04-puppet-chef-overview.md](unit-5-config-mgmt/04-puppet-chef-overview.md) |
+
+### 📦 Resources
+
+| Resource | Link |
+|----------|------|
+| Setup Guide | [setup-guide.md](resources/setup-guide.md) |
+| Cheatsheets | [cheatsheets.md](resources/cheatsheets.md) |
 
 ---
 
