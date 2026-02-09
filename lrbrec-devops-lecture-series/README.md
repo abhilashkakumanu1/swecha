@@ -25,14 +25,30 @@ This is an **intensive, hands-on bootcamp-style** DevOps course inspired by [Fro
 
 | Day       | Instructor   | Topics                                                                  |
 | --------- | ------------ | ----------------------------------------------------------------------- |
-| Day 1     | Partner      | Unit 1: Introduction to DevOps                                          |
-| Day 2     | Partner      | Unit 2: Source Code Management (Git)                                    |
+| Day 1     | Niharika     | Unit 1: Introduction to DevOps                                          |
+| Day 2     | Niharika     | Unit 2: Source Code Management (Git)                                    |
 | **Day 3** | **Abhilash** | **Unit 3: Continuous Integration (CI)**                                 |
 | **Day 4** | **Abhilash** | **Unit 4: Continuous Delivery (CD) + Unit 5: Configuration Management** |
 
 ---
 
 ## � Table of Contents
+
+### 📖 Unit 1: Introduction to DevOps
+
+| #   | Topic                   | Link                                                                                   |
+| --- | ----------------------- | -------------------------------------------------------------------------------------- |
+| 1   | SDLC & Agile            | [01-sdlc-and-agile.md](unit-1-intro-devops/01-sdlc-and-agile.md)                       |
+| 2   | DevOps Fundamentals     | [02-devops-fundamentals.md](unit-1-intro-devops/02-devops-fundamentals.md)             |
+| 3   | DevOps Tools & Pipeline | [03-devops-tools-and-pipeline.md](unit-1-intro-devops/03-devops-tools-and-pipeline.md) |
+
+### 🔀 Unit 2: Source Code Management (Git)
+
+| #   | Topic                        | Link                                                                                  |
+| --- | ---------------------------- | ------------------------------------------------------------------------------------- |
+| 1   | Version Control & Git Basics | [01-version-control-basics.md](unit-2-scm-git/01-version-control-basics.md)           |
+| 2   | Branching & Collaboration    | [02-branching-and-collaboration.md](unit-2-scm-git/02-branching-and-collaboration.md) |
+| 3   | Unit Testing & Code Coverage | [03-unit-testing-and-coverage.md](unit-2-scm-git/03-unit-testing-and-coverage.md)     |
 
 ### 🖥️ Unit 2.5: CLI Basics
 
@@ -145,7 +161,9 @@ You have **two options** to follow the hands-on demos:
 
 ## 🔗 Quick Links
 
-- [CLI Basics - Start Here!](./unit-0-cli-basics/01-terminal-setup.md)
+- [Unit 1: Intro to DevOps](./unit-1-intro-devops/01-sdlc-and-agile.md)
+- [Unit 2: Git & SCM](./unit-2-scm-git/01-version-control-basics.md)
+- [CLI Basics - Start Here!](./unit-2.5-cli-basics/01-terminal-setup.md)
 - [Unit 3: CI](./unit-3-ci/01-intro-to-ci.md)
 - [Unit 4: CD](./unit-4-cd/01-intro-to-cd.md)
 - [Unit 5: Config Management](./unit-5-config-mgmt/01-ansible-basics.md)
