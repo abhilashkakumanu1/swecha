@@ -53,7 +53,7 @@ Production                 $1,000+
 
 | Type            | What It Tests                | Speed   | Example                          |
 | --------------- | ---------------------------- | ------- | -------------------------------- |
-| **Unit**        | Single function/method       | ⚡ Fast | "Does `add(2,3)` return 5?"      |
+| **Unit**        | Single function/method       | ⚡ Fast  | "Does `add(2,3)` return 5?"      |
 | **Integration** | Multiple components together | 🐢 Med  | "Does API call save to DB?"      |
 | **E2E**         | Full user workflow           | 🐌 Slow | "Can a user sign up and log in?" |
 

@@ -24,7 +24,7 @@ The original approach. Each phase must complete before the next begins — like 
 
 ```
 ┌─────────────┐
-│ Requirements │
+│ Requirements│
 └──────┬──────┘
        ▼
 ┌─────────────┐
@@ -111,7 +111,7 @@ The most popular Agile framework. Work is done in fixed-length **sprints** (usua
 Sprint (2 weeks)
 ┌──────────────────────────────────────────────────────────┐
 │                                                          │
-│  📋 Sprint Planning → 🏗️ Daily Work → 🧪 Test → 📦 Ship │
+│  📋 Sprint Planning → 🏗️ Daily Work → 🧪 Test → 📦 Ship  │
 │       ↑                                                  │
 │  📊 Daily Standup (15 min):                              │
 │     "What did I do yesterday?"                           │
@@ -156,7 +156,7 @@ Visualize work, limit work-in-progress (WIP), and optimize flow.
 Agile made **development** faster, but what about **operations**?
 
 ```
-   Development Team    |            |    Operations Team
+   Development Team     |            |    Operations Team
                         |            |
    "Here's the code,    |  xxxxxxxx  |   "This doesn't run on
     it works on my      |  THE WALL  |    our servers!"
