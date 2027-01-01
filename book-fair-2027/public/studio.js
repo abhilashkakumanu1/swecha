@@ -1,5 +1,5 @@
 // The certificate with its camera, photo, save and print buttons. Used by the game and the admin page.
-import { h, siteUrl } from './common.js';
+import { h } from './common.js';
 import { drawCertificate, readyToDraw } from './certificate.js';
 
 export const readerTitle = (n) => (n >= 9 ? ['సాహితీ రత్నం', 'Gem of literature'] : n >= 5 ? ['కథా ప్రేమి', 'Story lover'] : ['పుస్తక నేస్తం', 'Friend of books']);
@@ -71,13 +71,13 @@ export function certificateStudio(info, { staff = false } = {}) {
     const a = h('a', { href: URL.createObjectURL(f), download: f.name });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
+  // No link on purpose: the game is meant to be played at the stall
   const invite = `${staff ? 'విజయవాడ పుస్తక మహోత్సవం నుంచి మీ సర్టిఫికెట్!' : 'విజయవాడ పుస్తక మహోత్సవంలో తెలుగు పుస్తకాల ఆట ఆడాను, సర్టిఫికెట్ వచ్చింది!'} 🎉
 
-మీరూ పుస్తక మహోత్సవానికి రండి! 📚
+మీరూ రండి, ఆడండి, మీ సర్టిఫికెట్ తీసుకోండి! 📚
+A.P. పబ్లిక్ లైబ్రరీస్ స్టాల్, విజయవాడ పుస్తక మహోత్సవం
 జనవరి 1 నుంచి 11 వరకు, డా. బి.ఆర్. అంబేడ్కర్ స్మృతి వనం, ఎం.జి. రోడ్, విజయవాడ
-Come to the Vijayawada Book Festival, 1 to 11 January!
-
-ఆట ఆడండి / Play the game: ${siteUrl()}`;
+Come and play at the A.P. Public Libraries stall, 1 to 11 January!`;
   const share = async () => {
     const f = await picture();
     if (await sheet({ files: [f], text: invite }) || await sheet({ files: [f] })) return;
