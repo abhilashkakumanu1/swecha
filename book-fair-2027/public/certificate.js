@@ -1,5 +1,3 @@
-import { siteUrl } from './common.js';
-
 const INK = '#1d2466', RED = '#d3223b', GREEN = '#0f7b4f', YELLOW = '#ffc21a', SKIN = '#c98a5b', WOOD = '#8a3b1e';
 
 // Drawn in the top corners. A logo that did not load is left out rather than blocking the certificate
@@ -74,7 +72,7 @@ export function drawCertificate(canvas, p) {
   }
   write('37వ విజయవాడ పుస్తక మహోత్సవం, జనవరి 1-11, 2027', 1283, 32, INK, 'Mandali');
   write('A.P. Public Libraries & Swecha Andhra Pradesh', 1320, 28, INK, 'Mandali');
-  write(`ఆట ఆడండి: ${siteUrl().replace(/^https?:\/\/|\/$/g, '')}`, 1353, 30, main, 'Mandali'); // Instagram drops the shared message, so the picture carries the address
+  write('A.P. పబ్లిక్ లైబ్రరీస్ స్టాల్‌లో ఆడండి!', 1353, 30, main, 'Mandali'); // no web address on purpose: the game is meant to be played at the stall
 
   function reader() { // cartoon child with the visitor's face
     c.fillStyle = RED; c.beginPath(); c.moveTo(390, 560); c.lineTo(690, 560); c.lineTo(770, 868); c.lineTo(310, 868); c.fill();
