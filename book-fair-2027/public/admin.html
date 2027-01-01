@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Stall admin | Swecha</title><link rel="stylesheet" href="/app.css">
+<style>
+body { background: #fff; } main { width: min(100%, 1180px); } .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2.2rem 3rem; }
+.nums { display: flex; flex-wrap: wrap; gap: 1rem 3rem; } .nums b { display: block; font: 2.6rem/1.2 var(--display); }
+section h2 { font-size: 1.35rem; } .bars { display: grid; grid-template-columns: minmax(7rem, 38%) 1fr; gap: .35rem .8rem; align-items: center; font-size: 1rem; line-height: 1.25; margin-top: .6rem; }
+.track { display: flex; align-items: center; gap: .5rem; } .track i { height: 18px; min-width: 2px; background: #3d4bb8; border-radius: 0 4px 4px 0; } .track:hover i { background: var(--ink); }
+.note { font-size: .95rem; } .sample { background: var(--ground); padding: .8rem 1rem; } table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--soft); } td button { min-height: 38px; padding: .2rem .8rem; background: var(--soft); }
+.login { width: min(100%, 24rem); min-height: calc(100dvh - 4.25rem); margin: auto; align-content: center; } .login h1 { text-align: center; }
+.nav { display: flex; flex-wrap: wrap; gap: .5rem; } .nav a { background: var(--soft); } .nav a[aria-current] { background: var(--ink); color: #fff; }
+.people { list-style: none; padding: 0; border-top: 1px solid var(--soft); } .people li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--soft); } .people b { font-size: 1.2rem; overflow-wrap: anywhere; } .people span { display: block; font-size: .95rem; }
+.narrow main { width: min(100%, 640px); } .narrow button, .narrow .button { background: var(--soft); } .narrow .primary { background: var(--red); } .narrow .ink { background: var(--ink); } .narrow .chosen { background: var(--ink); color: #fff; } [hidden] { display: none !important; }
+@media print { .nav,  .tools, .recent { display: none; } }
+</style></head><body><main id="app"></main><script type="module">
+import { h, LABELS } from '/common.js';
+import { certificateStudio, readerTitle } from '/studio.js';
+const app = document.getElementById('app');
+const bookList = await (await fetch('/data/books.json')).json();
+const books = Object.fromEntries(bookList.map((b) => [b.id, `${b.title} (${b.titleEn})`]));
+const demo = new URLSearchParams(location.search).has('demo');
+const get = async (p, o) => { const r = await fetch('/api/admin/' + p, { ...o, headers: { authorization: `Bearer ${sessionStorage.adminKey}` } }); if (!r.ok) throw r.status; return r; };
+const AGES = ['3-8', '9-14', '15-24', '25-40', '41-60', '61+'];
+
+function login(msg = '') {
+  const key = h('input', { type: 'password', autocomplete: 'current-password' });
+  app.replaceChildren(h('form', { class: 'login', onsubmit: (e) => { e.preventDefault(); sessionStorage.adminKey = key.value.trim(); start(); } },
+    h('h1', {}, 'Stall admin'), h('label', {}, 'Admin key', key), h('p', { class: 'error', role: 'alert' }, msg), h('button', { class: 'ink' }, 'Open')));
+}
+function chart(title, note, rows, suffix = '') {
+  const max = suffix === '%' ? 100 : Math.max(1, ...rows.map((r) => r[1]));
+  return h('section', {}, h('h2', {}, title), h('p', { class: 'note' }, note), rows.length
+    ? h('div', { class: 'bars' }, rows.flatMap(([label, v, tip]) => [h('span', {}, label), h('span', { class: 'track', title: tip || `${label}: ${v}${suffix}` }, h('i', { style: `width:${(v / max) * 72}%` }), `${v}${suffix}`)]))
+    : h('p', {}, 'No answers yet.'));
+}
+const labelled = (key, d) => Object.entries(LABELS[key]).map(([k, [, en]]) => [en, d[key][k] || 0]);
+const ranked = (o, n = 8, name = (k) => books[k] || k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => [name(k), v]);
+const byCount = (rows) => rows.sort((a, b) => b[1] - a[1]);
+const download = async () => { const a = h('a', { href: URL.createObjectURL(await (await get('export.csv')).blob()), download: 'book-fair-answers.csv' }); a.click(); };
+
+function render(d) {
+  const pct = (n) => (d.answered ? Math.round((n / d.answered) * 100) : 0) + '%';
+  app.replaceChildren(
+    demo ? h('p', { class: 'sample' }, h('b', {}, 'Sample data. '), 'These numbers are invented to show the layout. They are not survey results.') : '',
+    demo ? '' : nav(),
+    h('h1', {}, 'What visitors told us about reading'),
+    h('div', { class: 'nums' }, h('p', {}, h('b', {}, d.players), 'people played'), h('p', {}, h('b', {}, d.answered), 'answered the reading questions'),
+      h('p', {}, h('b', {}, pct(d.read.never || 0)), 'have never read a Telugu book outside school'), h('p', {}, h('b', {}, pct(d.library.never || 0)), 'have never visited a public library')),
+    demo ? '' : h('div', { class: 'links tools' }, h('button', { class: 'ink', onclick: download }, 'Download all answers (CSV)'), h('button', { style: 'background:var(--soft)', onclick: start }, 'Refresh')),
+    h('div', { class: 'grid' },
+      chart('Who has read a Telugu book', 'Share of each age group who said yes. Hover for counts.', AGES.filter((a) => d.readByAge[a]).map((a) => { const x = d.readByAge[a]; return [`Age ${a}`, Math.round((x.yes / x.total) * 100), `${x.yes} of ${x.total} people`]; }), '%'),
+      chart('What stops people reading more', 'Number of people, one answer each', byCount(labelled('barrier', d))),
+      chart('How people like to read', 'Number of people. They could pick more than one.', byCount(labelled('format', d))),
+      chart('Last visit to a public library', 'Number of people', labelled('library', d)),
+      chart('Books people know', 'Times tapped. Each visitor sees up to 9 titles, picked at random.', ranked(d.known)),
+      chart('Books people want to read next', 'Chosen on the wheel', ranked(d.wantsToRead)),
+      chart('Books already read', 'Marked "already read it" on the wheel', ranked(d.alreadyRead)),
+      chart('Favourite books', 'Typed by visitors, any language', ranked(d.favourite, 8, (k) => k)),
+      chart('Books people want in the library', 'Typed by visitors', ranked(d.suggestion, 12, (k) => k)),
+      chart('What people thought of the game', 'Number of people', labelled('feedback', d)),
+      chart('Age of players', 'Number of people', AGES.map((a) => [`Age ${a}`, d.ages[a] || 0]))),
+    h('p', { class: 'note' }, 'These are visitors who chose to play at a book festival, so they likely read more than the general public.'),
+    demo ? '' : h('section', { class: 'recent' }, h('h2', {}, 'Latest players'), h('p', { class: 'note' }, 'Hide a name to take it off the TV and the leaderboard.'), h('table', {}, h('tbody', {}, h('tr', {}, ['Name', 'Age', 'Score', ''].map((t) => h('th', {}, t))),
+      d.recent.map((r) => h('tr', {}, h('td', {}, r.name), h('td', {}, String(r.age)), h('td', {}, String(r.score)), h('td', {}, h('button', { onclick: async () => { await get(`hide/${r.id}`, { method: 'POST' }); start(); } }, r.hidden ? 'Show' : 'Hide'))))))));
+}
+const nav = () => h('nav', { class: 'nav' }, [['#insights', 'Reading insights'], ['#certificates', 'Make a certificate']].map(([to, t]) =>
+  h('a', { class: 'button', href: to, 'aria-current': to === (location.hash.startsWith('#certificate') ? '#certificates' : '#insights') && 'page' }, t)));
+
+/* ---------- certificates ---------- */
+let closeStudio = null, search = ''; // search survives going back to the list
+const when = (t) => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+async function certificates() {
+  const list = h('ul', { class: 'people' }), status = h('p', { role: 'status' }), more = h('button', { hidden: true, onclick: () => load() }, 'Show more');
+  let latest = 0, count = 0, timer;
+  async function load(fresh) {
+    const mine = ++latest;
+    if (fresh) count = 0;
+    more.disabled = true;
+    try {
+      const d = await (await get(`submissions?${new URLSearchParams({ q: search, offset: count })}`)).json();
+      if (mine !== latest) return; // a newer search has started
+      if (fresh) list.replaceChildren();
+      list.append(...d.rows.map((r) => h('li', {}, h('div', {}, h('b', {}, r.name), h('span', {}, `Age ${r.age}, ${r.answered ? `${r.score} points` : 'did not finish the game'}, ${when(r.created_at)}`)),
+        h('button', { class: 'ink', 'aria-label': `Certificate for ${r.name}`, onclick: () => studio(r) }, 'Certificate'))));
+      count += d.rows.length; more.hidden = !d.more;
+      status.textContent = count ? '' : search ? `No one called "${search}". Try fewer letters, or the other script: names are saved as typed, in Telugu or English.` : 'No one has played yet.';
+    } catch (e) {
+      if (mine !== latest) return;
+      if (e === 401) return login('That key is not right. Check it and try again.');
+      status.textContent = 'Could not load the list. Check the connection and try again.';
+    } finally { more.disabled = false; }
+  }
+  const box = h('input', { type: 'search', value: search, autocomplete: 'off', oninput: () => { search = box.value.trim(); clearTimeout(timer); timer = setTimeout(() => load(true), 250); } });
+  app.replaceChildren(nav(), h('h1', {}, 'Make a certificate'), h('label', {}, 'Search by name', box),
+    h('button', { onclick: () => studio(null) }, 'Make one for someone not in this list'), h('p', { class: 'note' }, 'Newest first.'), status, list, more);
+  await load(true);
+}
+function studio(r) {
+  closeStudio?.();
+  history.pushState(null, '', '#certificate'); // so the phone's Back button returns to the list
+  const book = bookList.find((b) => b.id === r?.book)?.title;
+  const c = certificateStudio({ name: r?.name || '', mode: r?.mode || 'adults', title: readerTitle(r?.correct || 0), answers: r?.answered || 0, score: r?.score || 0, book }, { staff: true });
+  closeStudio = c.close;
+  const name = h('input', { type: 'text', maxLength: 60, value: r?.name || '', autocomplete: 'off', oninput: () => c.update({ name: name.value.trim() }) });
+  const style = h('div', { class: 'tabs' }, [['kids', 'Kids design'], ['adults', 'Adults design']].map(([m, t]) => h('button', { type: 'button', class: m === (r?.mode || 'adults') ? 'chosen' : '', onclick: (e) => {
+    for (const b of style.children) b.classList.toggle('chosen', b === e.currentTarget);
+    c.update({ mode: m });
+  } }, t)));
+  app.replaceChildren(h('button', { onclick: () => history.back() }, 'Back to the list'), h('h1', {}, 'Certificate'),
+    h('label', {}, 'Name on the certificate', name), h('p', { class: 'note' }, 'Changing the name here changes only this certificate, not the saved answers.'), style,
+    c.canvas, c.err, c.snap, c.flip, h('div', { class: 'actions two' }, c.buttons),
+    h('p', { class: 'note' }, 'The photo stays on this device. Save or print the certificate before going back.'));
+  scrollTo(0, 0);
+  if (!r) name.focus();
+}
+addEventListener('hashchange', () => sessionStorage.adminKey && !demo && start());
+
+async function start() {
+  closeStudio?.(); closeStudio = null;
+  const making = location.hash.startsWith('#certificate');
+  document.body.classList.toggle('narrow', making); document.body.classList.toggle('app', making); // .app prints only the certificate
+  if (making) return certificates();
+  try { render(await (await get('insights')).json()); }
+  catch (e) { if (e !== 401) console.error(e); login(e === 401 ? 'That key is not right. Check it and try again.' : 'Could not load the answers. Check the connection and try again.'); }
+}
+if (demo) render({ players: 412, answered: 371, ages: { '3-8': 41, '9-14': 128, '15-24': 96, '25-40': 74, '41-60': 52, '61+': 21 },
+  readByAge: { '3-8': { yes: 12, total: 35 }, '9-14': { yes: 49, total: 115 }, '15-24': { yes: 41, total: 88 }, '25-40': { yes: 43, total: 67 }, '41-60': { yes: 40, total: 47 }, '61+': { yes: 18, total: 19 } },
+  read: { this_year: 88, before: 115, never: 168 }, format: { print: 171, phone: 98, audio: 47, comic: 55 }, barrier: { find: 109, choice: 84, time: 72, script: 58, price: 31, none: 17 }, library: { month: 38, year: 71, long: 134, never: 128 },
+  known: { tenali: 143, budugu: 121, kanyasulkam: 117, panchatantram: 109, vemana: 104, mahaprasthanam: 92, chandamama: 81, tulasidalam: 66 }, wantsToRead: { budugu: 44, 'amaravati-kathalu': 39, 'barrister-parvateesam': 37, tenali: 33, kanyasulkam: 26 },
+  alreadyRead: { tenali: 38, panchatantram: 31, budugu: 24, kanyasulkam: 17 }, favourite: { 'బుడుగు': 19, 'Harry Potter': 16, 'మహాప్రస్థానం': 13, 'Wings of Fire': 11 }, suggestion: { 'Wings of Fire': 9, 'గబ్బిలం': 6, 'Harry Potter (Telugu)': 5 }, feedback: { great: 201, ok: 88, improve: 14 }, recent: [] });
+else if (sessionStorage.adminKey) start(); else login();
+</script></body></html>
