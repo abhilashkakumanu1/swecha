@@ -1,0 +1,19 @@
+{
+  "name": "swecha-book-fair",
+  "account_id": "d98d72bcf314730da702a1838688614e",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-03-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "swecha-book-fair",
+      "database_id": "ee49dc38-6042-4fea-b3d9-ec2f77c09ccf",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
