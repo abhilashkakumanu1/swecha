@@ -21,6 +21,7 @@ async function isAdmin(request, env) {
   return diff === 0;
 }
 
+const QUIZ = ['proverb', 'clue', 'author', 'cover'];
 function cleanData(d = {}) {
   return {
     read: text(d.read, 20),
@@ -33,13 +34,18 @@ function cleanData(d = {}) {
     known: ids(d.known),
     alreadyRead: ids(d.alreadyRead),
     wantsToRead: ids(d.wantsToRead),
+    shown: ids(d.shown), // the titles behind "known"
+    wheel: ids(d.wheel),
+    // One entry per question answered. q is a book id, or the missing word for a proverb. pick is the wrong choice
+    quiz: (Array.isArray(d.quiz) ? d.quiz : []).slice(0, 150).filter((x) => QUIZ.includes(x?.t)).map((x) => (
+      { t: x.t, q: text(x.q, 40), ok: x.ok ? 1 : 0, pick: text(x.pick, 60), ms: int(x.ms, 0, 75000) })),
   };
 }
 
 async function saveSession(request, env, id) {
   if (!UUID.test(id)) return json({ error: 'Bad session id' }, 400);
   const raw = await request.text();
-  if (raw.length > 10000) return json({ error: 'Too large' }, 413);
+  if (raw.length > 40000) return json({ error: 'Too large' }, 413);
   let s;
   try { s = JSON.parse(raw); } catch { return json({ error: 'Bad JSON' }, 400); }
   const name = text(s?.name, 60);
@@ -80,6 +86,23 @@ const allRows = async (env) =>
   (await env.DB.prepare('SELECT * FROM sessions ORDER BY created_at DESC LIMIT 20000').all())
     .results.map((r) => ({ ...r, data: JSON.parse(r.data) }));
 
+// The free plan allows about 10 ms of work per request, so the quiz history is left out here and counted by the database
+async function insightData(env) {
+  const [plays, quiz] = await env.DB.batch([
+    env.DB.prepare("SELECT id, name, age, score, hidden, json_remove(data, '$.quiz') AS data FROM sessions ORDER BY created_at DESC LIMIT 20000"),
+    env.DB.prepare(`SELECT json_extract(q.value, '$.t') AS t, json_extract(q.value, '$.q') AS q, COUNT(*) AS asked,
+      SUM(json_extract(q.value, '$.ok')) AS correct FROM sessions, json_each(sessions.data, '$.quiz') AS q GROUP BY 1, 2`),
+  ]);
+  return { ...insights(plays.results.map((r) => ({ ...r, data: JSON.parse(r.data) }))), quiz: quiz.results };
+}
+
+// Oldest first, so a play that arrives during the download cannot shift the later parts
+const CSV_PAGE = 250;
+async function csvPart(env, offset) {
+  const { results } = await env.DB.prepare('SELECT * FROM sessions ORDER BY created_at, id LIMIT ? OFFSET ?').bind(CSV_PAGE, offset).all();
+  return csv(results.map((r) => ({ ...r, data: JSON.parse(r.data) })), offset === 0);
+}
+
 const PAGE = 50;
 async function submissions(env, params) {
   const like = '%' + text(params.get('q'), 60).replace(/[\\%_]/g, '\\$&') + '%';
@@ -93,7 +116,7 @@ async function submissions(env, params) {
 function insights(rows) {
   const bands = [['3-8', 8], ['9-14', 14], ['15-24', 24], ['25-40', 40], ['41-60', 60], ['61+', 999]];
   const out = { players: rows.length, answered: 0, ages: {}, readByAge: {}, read: {}, format: {}, barrier: {},
-    library: {}, favourite: {}, suggestion: {}, feedback: {}, known: {}, alreadyRead: {}, wantsToRead: {} };
+    library: {}, favourite: {}, suggestion: {}, feedback: {}, known: {}, alreadyRead: {}, wantsToRead: {}, shown: {}, knownShown: {} };
   const add = (o, k) => { if (k) o[k] = (o[k] || 0) + 1; };
   for (const { age, data } of rows) {
     const band = bands.find(([, max]) => age <= max)[0];
@@ -106,24 +129,26 @@ function insights(rows) {
     }
     for (const k of ['read', 'barrier', 'library', 'favourite', 'suggestion', 'feedback']) add(out[k], data[k]);
     for (const k of ['format', 'known', 'alreadyRead', 'wantsToRead']) for (const id of new Set([data[k]].flat())) add(out[k], id);
+    for (const id of data.shown || []) { add(out.shown, id); if (data.known.includes(id)) add(out.knownShown, id); }
   }
   out.recent = rows.slice(0, 30).map(({ id, name, age, score, hidden }) => ({ id, name, age, score, hidden }));
   return out;
 }
 
-function csv(rows) {
+function csv(rows, first) {
   const cell = (v) => {
     let s = Array.isArray(v) ? v.join('; ') : String(v ?? '');
     if (/^[=+\-@\t]/.test(s)) s = "'" + s; // stop spreadsheets running it as a formula
     return `"${s.replace(/"/g, '""')}"`;
   };
-  const dataCols = ['read', 'format', 'barrier', 'library', 'favourite', 'suggestion', 'feedback', 'known', 'alreadyRead', 'wantsToRead'];
-  const lines = [['time', 'name', 'age', 'mode', 'score', 'correct', 'answered', ...dataCols].join(',')];
+  const dataCols = ['read', 'format', 'barrier', 'library', 'favourite', 'suggestion', 'feedback', 'shown', 'known', 'wheel', 'alreadyRead', 'wantsToRead'];
+  const quiz = (x) => `${x.t} ${x.q}: ${x.ok ? 'right' : `wrong, picked ${x.pick}`} (${(x.ms / 1000).toFixed(1)}s)`;
+  const lines = first ? [['time', 'name', 'age', 'mode', 'score', 'correct', 'answered', ...dataCols, 'quiz'].join(',')] : [];
   for (const r of rows) {
     lines.push([new Date(r.created_at).toISOString(), r.name, r.age, r.mode, r.score, r.correct, r.answered,
-      ...dataCols.map((c) => r.data[c])].map(cell).join(','));
+      ...dataCols.map((c) => r.data[c]), (r.data.quiz || []).map(quiz)].map(cell).join(','));
   }
-  return new Response('\ufeff' + lines.join('\n'), {
+  return new Response((first ? '\ufeff' : '') + lines.map((l) => l + '\n').join(''), {
     headers: { 'content-type': 'text/csv; charset=utf-8', 'cache-control': 'no-store' },
   });
 }
@@ -138,9 +163,9 @@ export default {
       if (pathname === '/api/leaderboard' && request.method === 'GET') return await leaderboard(env);
       if (pathname.startsWith('/api/admin/')) {
         if (!(await isAdmin(request, env))) return json({ error: 'Wrong admin key' }, 401);
-        if (pathname === '/api/admin/insights') return json(insights(await allRows(env)));
+        if (pathname === '/api/admin/insights') return json(await insightData(env));
         if (pathname === '/api/admin/submissions') return await submissions(env, searchParams);
-        if (pathname === '/api/admin/export.csv') return csv(await allRows(env));
+        if (pathname === '/api/admin/export.csv') return await csvPart(env, int(searchParams.get('offset'), 0, 1e6));
         if (pathname === '/api/admin/export.json') return json(await allRows(env));
         const hide = pathname.match(/^\/api\/admin\/hide\/([^/]+)$/);
         if (hide && request.method === 'POST') {

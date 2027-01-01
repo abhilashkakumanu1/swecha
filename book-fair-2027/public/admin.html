@@ -35,7 +35,15 @@ function chart(title, note, rows, suffix = '') {
 const labelled = (key, d) => Object.entries(LABELS[key]).map(([k, [, en]]) => [en, d[key][k] || 0]);
 const ranked = (o, n = 8, name = (k) => books[k] || k) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => [name(k), v]);
 const byCount = (rows) => rows.sort((a, b) => b[1] - a[1]);
-const download = async () => { const a = h('a', { href: URL.createObjectURL(await (await get('export.csv')).blob()), download: 'book-fair-answers.csv' }); a.click(); };
+const download = async () => {
+  const parts = [];
+  for (let offset = 0, part; part = await (await get('export.csv?offset=' + offset)).blob(), part.size; offset += 250) parts.push(part); // 250 plays a part, as in worker.js
+  h('a', { href: URL.createObjectURL(new Blob(parts, { type: 'text/csv' })), download: 'book-fair-answers.csv' }).click();
+};
+// A share needs a few people behind it before it means anything
+const FEW = 5;
+const share = (rows) => rows.filter(([, , of]) => of >= FEW).map(([label, n, of]) => [label, Math.round((n / of) * 100), `${n} of ${of}`]).sort((a, b) => b[1] - a[1]).slice(0, 10);
+const QUIZ = { proverb: 'Proverb', clue: 'Clue', author: 'Author of', cover: 'Cover of' };
 
 function render(d) {
   const pct = (n) => (d.answered ? Math.round((n / d.answered) * 100) : 0) + '%';
@@ -51,7 +59,8 @@ function render(d) {
       chart('What stops people reading more', 'Number of people, one answer each', byCount(labelled('barrier', d))),
       chart('How people like to read', 'Number of people. They could pick more than one.', byCount(labelled('format', d))),
       chart('Last visit to a public library', 'Number of people', labelled('library', d)),
-      chart('Books people know', 'Times tapped. Each visitor sees up to 9 titles, picked at random.', ranked(d.known)),
+      chart('Books people know', `Share of the people shown each book who knew it. Books shown to ${FEW} or more people. Hover for counts.`, share(Object.entries(d.shown).map(([id, n]) => [books[id] || id, d.knownShown[id] || 0, n])), '%'),
+      chart('Hardest quiz questions', `Share of answers that were wrong. Questions answered ${FEW} or more times. Hover for counts.`, share(d.quiz.map((x) => [`${QUIZ[x.t]}: ${books[x.q] || x.q}`, x.asked - x.correct, x.asked])), '%'),
       chart('Books people want to read next', 'Chosen on the wheel', ranked(d.wantsToRead)),
       chart('Books already read', 'Marked "already read it" on the wheel', ranked(d.alreadyRead)),
       chart('Favourite books', 'Typed by visitors, any language', ranked(d.favourite, 8, (k) => k)),
@@ -125,7 +134,8 @@ async function start() {
 if (demo) render({ players: 412, answered: 371, ages: { '3-8': 41, '9-14': 128, '15-24': 96, '25-40': 74, '41-60': 52, '61+': 21 },
   readByAge: { '3-8': { yes: 12, total: 35 }, '9-14': { yes: 49, total: 115 }, '15-24': { yes: 41, total: 88 }, '25-40': { yes: 43, total: 67 }, '41-60': { yes: 40, total: 47 }, '61+': { yes: 18, total: 19 } },
   read: { this_year: 88, before: 115, never: 168 }, format: { print: 171, phone: 98, audio: 47, comic: 55 }, barrier: { find: 109, choice: 84, time: 72, script: 58, price: 31, none: 17 }, library: { month: 38, year: 71, long: 134, never: 128 },
-  known: { tenali: 143, budugu: 121, kanyasulkam: 117, panchatantram: 109, vemana: 104, mahaprasthanam: 92, chandamama: 81, tulasidalam: 66 }, wantsToRead: { budugu: 44, 'amaravati-kathalu': 39, 'barrister-parvateesam': 37, tenali: 33, kanyasulkam: 26 },
+  knownShown: { tenali: 143, budugu: 121, kanyasulkam: 117, panchatantram: 109, vemana: 104, mahaprasthanam: 92 }, shown: { tenali: 171, budugu: 166, kanyasulkam: 180, panchatantram: 158, vemana: 169, mahaprasthanam: 174 },
+  quiz: [{ t: 'author', q: 'gabbilam', asked: 61, correct: 19 }, { t: 'proverb', q: 'మద్దెల', asked: 88, correct: 41 }, { t: 'clue', q: 'amaravati-kathalu', asked: 54, correct: 30 }], wantsToRead: { budugu: 44, 'amaravati-kathalu': 39, 'barrister-parvateesam': 37, tenali: 33, kanyasulkam: 26 },
   alreadyRead: { tenali: 38, panchatantram: 31, budugu: 24, kanyasulkam: 17 }, favourite: { 'బుడుగు': 19, 'Harry Potter': 16, 'మహాప్రస్థానం': 13, 'Wings of Fire': 11 }, suggestion: { 'Wings of Fire': 9, 'గబ్బిలం': 6, 'Harry Potter (Telugu)': 5 }, feedback: { great: 201, ok: 88, improve: 14 }, recent: [] });
 else if (sessionStorage.adminKey) start(); else login();
 </script></body></html>

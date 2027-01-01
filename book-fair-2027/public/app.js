@@ -98,7 +98,7 @@ function home() {
       if (!(a >= 4 && a <= 110)) { err.textContent = 'మీ వయసు రాయండి. / Enter your age, from 4 to 110.'; return age.focus(); }
       if (!consent.checked) { err.textContent = 'పైన ఉన్న బాక్స్‌లో టిక్ పెట్టండి. / Tick the box to play.'; return consent.focus(); }
       s = { id: uuid(), name: n, age: a, mode: a <= 14 ? 'kids' : 'adults', consent: true, score: 0, correct: 0, answered: 0, shelf: [],
-        data: { read: '', format: [], barrier: '', library: '', favourite: '', suggestion: '', feedback: '', known: [], alreadyRead: [], wantsToRead: [] } };
+        data: { read: '', format: [], barrier: '', library: '', favourite: '', suggestion: '', feedback: '', known: [], alreadyRead: [], wantsToRead: [], shown: [], wheel: [], quiz: [] } };
       document.body.dataset.mode = s.mode;
       save();
       ready();
@@ -126,18 +126,18 @@ async function scores() {
 function makeQuestions() {
   const pool = forMode();
   const pick = (b, key) => shuffle([...new Set(pool.map((x) => x[key]))].filter((x) => x !== b[key])).slice(0, 3);
-  const titleOption = (t) => { const b = books.find((x) => x.title === t); return { value: t, en: b.titleEn }; };
+  const titleOption = (t) => { const b = books.find((x) => x.title === t); return { value: t, en: b.titleEn, id: b.id }; };
   const sametha = proverbs.filter((p) => s.mode === 'adults' || p.easy).map((p) => ({
-    ask: 'సామెత పూర్తి చేయండి', askEn: 'Complete the proverb', big: p.text.replace('___', '＿＿＿'), answer: p.answer, after: p.meaning,
+    type: 'proverb', id: p.answer, ask: 'సామెత పూర్తి చేయండి', askEn: 'Complete the proverb', big: p.text.replace('___', '＿＿＿'), answer: p.answer, after: p.meaning,
     options: shuffle([p.answer, ...p.wrong]).map((value) => ({ value })) }));
   const story = pool.filter((b) => b.clue).map((b) => ({
-    ask: 'ఇది ఏ పుస్తకం?', askEn: 'Name the book', emoji: s.mode === 'kids' ? b.emoji : null, big: b.clue, sub: b.clueEn, answer: b.title,
+    type: 'clue', id: b.id, ask: 'ఇది ఏ పుస్తకం?', askEn: 'Name the book', emoji: s.mode === 'kids' ? b.emoji : null, big: b.clue, sub: b.clueEn, answer: b.title,
     after: `${b.titleEn}, ${b.authorEn}`, options: shuffle([b.title, ...pick(b, 'title')]).map(titleOption) }));
   const author = pool.filter((b) => !['folk', 'magazine'].includes(b.genre) && s.mode === 'adults').map((b) => ({
-    ask: 'ఈ పుస్తక రచయిత ఎవరు?', askEn: 'Who wrote it?', big: b.title, sub: b.titleEn, answer: b.author, after: `${b.titleEn}, ${b.authorEn}`,
+    type: 'author', id: b.id, ask: 'ఈ పుస్తక రచయిత ఎవరు?', askEn: 'Who wrote it?', big: b.title, sub: b.titleEn, answer: b.author, after: `${b.titleEn}, ${b.authorEn}`,
     options: shuffle([b.author, ...pick(b, 'author')]).map((value) => ({ value, en: books.find((x) => x.author === value).authorEn })) }));
   const covers = shuffle(pool.filter(realCover)).slice(0, BLUR_ROUNDS).map((b) => ({
-    ask: 'ఈ ముఖచిత్రం ఏ పుస్తకానిది?', askEn: 'Which book has this cover?', cover: b, answer: b.title,
+    type: 'cover', id: b.id, ask: 'ఈ ముఖచిత్రం ఏ పుస్తకానిది?', askEn: 'Which book has this cover?', cover: b, answer: b.title,
     after: `${b.titleEn}, ${b.authorEn}`, options: shuffle([b.title, ...pick(b, 'title')]).map(titleOption) }));
   for (const q of covers) (q.img = new Image()).src = q.cover.cover; // load early so the blur never waits
   const decks = [sametha, covers, story, author].map(shuffle).filter((d) => d.length);
@@ -180,7 +180,8 @@ function play() {
     function choose(o) {
       if (over) return;
       const right = o.value === q.answer;
-      const quick = Math.max(0, 1 - (performance.now() - shown) / 10000);
+      const ms = Math.round(performance.now() - shown), quick = Math.max(0, 1 - ms / 10000);
+      s.data.quiz.push({ t: q.type, q: q.id, ok: right ? 1 : 0, pick: right ? '' : o.id || o.value, ms });
       s.answered++;
       if (right) s.correct++;
       s.score += right ? 100 + Math.round(50 * quick) : 5;
@@ -223,8 +224,8 @@ function survey() {
       h('div', { class: 'options' }, Object.entries(LABELS.format).map(([v, label]) => option(label, (e) => { s.data.format = toggle(e, s.data.format, v); }))), next(done)],
     one('barrier', 'ఎందుకు ఎక్కువ చదవట్లేదు?', 'Why don\'t you read more Telugu books?'),
     one('library', 'మీరు పబ్లిక్ లైబ్రరీకి చివరిసారిగా ఎప్పుడు వెళ్లారు?', 'When was the last time you visited a public library?'),
-    (done) => [h('h2', {}, 'వీటిలో మీకు తెలిసిన పుస్తకాలు ఏవి?'), h('p', {}, 'తెలిసిన పుస్తకాలన్నింటికీ టిక్ పెట్టండి. / Tick every book you have heard of.'),
-      h('div', { class: 'shop' }, mixed(9).map((b) => h('button', { 'aria-pressed': 'false', 'aria-label': `${b.title}, ${b.titleEn}`, onclick: (e) => { s.data.known = toggle(e, s.data.known, b.id); } }, coverOf(b), realCover(b) && h('span', {}, b.title)))), next(done)],
+    (done, list = mixed(9)) => (s.data.shown = list.map((b) => b.id)) && [h('h2', {}, 'వీటిలో మీకు తెలిసిన పుస్తకాలు ఏవి?'), h('p', {}, 'తెలిసిన పుస్తకాలన్నింటికీ టిక్ పెట్టండి. / Tick every book you have heard of.'),
+      h('div', { class: 'shop' }, list.map((b) => h('button', { 'aria-pressed': 'false', 'aria-label': `${b.title}, ${b.titleEn}`, onclick: (e) => { s.data.known = toggle(e, s.data.known, b.id); } }, coverOf(b), realCover(b) && h('span', {}, b.title)))), next(done)],
     (done) => {
       const fav = h('input', { type: 'text', maxLength: 80, autocomplete: 'off' });
       const sug = h('input', { type: 'text', maxLength: 80, autocomplete: 'off' });
@@ -244,6 +245,7 @@ function survey() {
 /* ---------- 4. book wheel ---------- */
 function wheel() {
   let slots = mixed(8);
+  s.data.wheel = slots.map((b) => b.id);
   const bag = shuffle(forMode().filter((b) => !slots.includes(b)));
   let turn = 0, picked = null;
   const canvas = h('canvas', { width: 880, height: 880 });
@@ -283,8 +285,9 @@ function wheel() {
       h('div', { class: 'question pick' }, coverOf(b), h('div', {}, h('p', { class: 'big' }, b.title), h('p', {}, `${b.author} / ${b.titleEn}`), b.clue && h('p', { class: 'en' }, b.clueEn))),
       h('div', { class: 'actions two' },
         h('button', { class: 'ink', onclick: () => {
-          s.data.alreadyRead.push(b.id); save();
-          if (bag.length) slots[i] = bag.pop(); else slots.splice(i, 1);
+          s.data.alreadyRead.push(b.id);
+          if (bag.length) { slots[i] = bag.pop(); s.data.wheel.push(slots[i].id); } else slots.splice(i, 1);
+          save();
           if (!slots.length) return certificate();
           picked = null; draw(); spin();
         } }, 'ఇది చదివాను', h('span', { class: 'en' }, 'Already read it, spin again')),
