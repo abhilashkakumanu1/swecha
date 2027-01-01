@@ -51,7 +51,8 @@ export function boardTabs(data, mode = 'kids') {
 export const logos = () => h('header', { class: 'logos' }, h('img', { src: '/logos/ap-libraries.webp', alt: 'Andhra Pradesh Public Libraries' }), h('img', { src: '/logos/swecha-ap.webp', alt: 'Swecha Andhra Pradesh' }));
 export const credit = (linked = true) => {
   const link = (href, t) => (linked ? h('a', { href, target: '_blank', rel: 'noopener' }, t) : t);
-  return h('footer', {}, 'Built for ', link('https://publiclibraries.ap.gov.in/', 'Andhra Pradesh Public Libraries'), ' with love by ', link('https://www.swechaap.org/', 'Swecha Andhra Pradesh'));
+  return h('footer', {}, 'Built for ', link('https://publiclibraries.ap.gov.in/', 'Andhra Pradesh Public Libraries'), ' with love by ', link('https://www.swechaap.org/', 'Swecha Andhra Pradesh'),
+    h('br'), 'Free and open source. Code: ', link('https://github.com/abhilashkakumanu1/swecha/tree/main/book-fair-2027', 'github.com/abhilashkakumanu1/swecha/tree/main/book-fair-2027'));
 };
 export const LABELS = {
   read: { this_year: ['ఈ సంవత్సరం చదివాను', 'Yes, in the past year'], before: ['చాలా రోజుల క్రితం చదివాను', 'Yes, long ago'], never: ['ఇంకా చదవలేదు', 'Not yet'] },
