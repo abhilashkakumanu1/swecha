@@ -11,7 +11,7 @@ main { width: min(100%, 900px); gap: 1.8rem; }
 /* Laptops and TVs: one screen, no scrolling. --u grows with whichever of width and height is tighter */
 @media (min-width: 900px) and (min-height: 540px) and (orientation: landscape) {
   body { --u: min(1vw, 1.78vh); height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
-  main { flex: 1; min-height: 0; width: 100%; padding: calc(2 * var(--u)) calc(3 * var(--u)) 0; grid-template-columns: 2.6fr 1fr; grid-template-rows: minmax(0, 1fr); gap: calc(3 * var(--u)); align-items: center; }
+  main { flex: 1; min-height: 0; width: 100%; padding: calc(1.2 * var(--u)) calc(3 * var(--u)) 0; grid-template-columns: 2.6fr 1fr; grid-template-rows: minmax(0, 1fr); gap: calc(3 * var(--u)); align-items: center; }
   main > section:first-child { height: 100%; display: flex; flex-direction: column; justify-content: center; }
   h1 { font-size: calc(4.2 * var(--u)); } .join h1 { font-size: calc(3.4 * var(--u)); }
   #boards { gap: calc(2 * var(--u)); margin: calc(.8 * var(--u)) 0 calc(1.5 * var(--u)); } #boards h2 { font-size: calc(2.3 * var(--u)); } #boards p { font-size: calc(1.3 * var(--u)); }
@@ -19,13 +19,15 @@ main { width: min(100%, 900px); gap: 1.8rem; }
   .board span:nth-child(2) { white-space: nowrap; line-height: 2; margin: -.3em 0; overflow: hidden; text-overflow: ellipsis; }
   .shelf { flex: 0 1 calc(12 * var(--u)); min-height: 0; } .spine { flex: 1 1 0; }
   .join { gap: calc(1.2 * var(--u)); font-size: calc(1.6 * var(--u)); } #qr { width: min(100%, calc(29 * var(--u))); }
+  .logos { padding: calc(.5 * var(--u)) calc(3 * var(--u)); } .logos img { height: calc(5 * var(--u)); }
   footer { font-size: max(.8rem, var(--u)); padding: calc(.8 * var(--u)); }
 }
+.logos { border-radius: 0; }
 </style></head><body><main>
 <section><h1>ఈ రోజు అత్యధిక స్కోర్లు</h1><div id="boards"></div><div class="shelf" id="shelf" aria-hidden="true"></div></section>
 <section class="join"><h1>మీరూ ఆడండి!</h1><div id="qr"></div><p>స్కాన్ చేసి మీ ఫోన్‌లో ఆడండి.<br>Scan to play on your phone. It takes 3 minutes and everyone gets a certificate.</p></section>
 </main><script type="module">
-import { h, qrImage, siteUrl, boardList, BOARDS, COLORS, credit } from '/common.js';
+import { h, qrImage, siteUrl, boardList, BOARDS, COLORS, credit, logos } from '/common.js';
 const $ = (id) => document.getElementById(id);
 $('qr').append(qrImage(siteUrl()));
 for (let i = 0; i < 28; i++) $('shelf').append(h('i', { class: 'spine', style: `--h:${60 + (i * 17) % 38}%;--c:${COLORS[i % COLORS.length]}` }));
@@ -45,6 +47,7 @@ async function refresh() {
     fitNames();
   } catch { /* keep the last board on screen until the network is back */ }
 }
+document.querySelector('main').before(logos());
 document.querySelector('main').after(credit());
 refresh(); setInterval(refresh, 5000);
 </script></body></html>

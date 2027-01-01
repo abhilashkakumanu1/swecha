@@ -9,7 +9,7 @@ section h2 { font-size: 1.35rem; } .bars { display: grid; grid-template-columns:
 .login { width: min(100%, 24rem); min-height: calc(100dvh - 4.25rem); margin: auto; align-content: center; } .login h1 { text-align: center; }
 .nav { display: flex; flex-wrap: wrap; gap: .5rem; } .nav a { background: var(--soft); } .nav a[aria-current] { background: var(--ink); color: #fff; }
 .people { list-style: none; padding: 0; border-top: 1px solid var(--soft); } .people li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--soft); } .people b { font-size: 1.2rem; overflow-wrap: anywhere; } .people span { display: block; font-size: .95rem; }
-.narrow main { width: min(100%, 640px); } .narrow button, .narrow .button { background: var(--soft); } .narrow .primary { background: var(--red); } .narrow .ink { background: var(--ink); } .narrow .chosen { background: var(--ink); color: #fff; } [hidden] { display: none !important; }
+.narrow main { width: min(100%, 640px); } .narrow button, .narrow .button { background: var(--soft); } .narrow .primary { background: var(--red); } .narrow .ink { background: var(--ink); } .narrow .share { background: var(--green); } .narrow .chosen { background: var(--ink); color: #fff; } [hidden] { display: none !important; }
 @media print { .nav,  .tools, .recent { display: none; } }
 </style></head><body><main id="app"></main><script type="module">
 import { h, LABELS } from '/common.js';
@@ -97,7 +97,7 @@ async function certificates() {
 function studio(r) {
   closeStudio?.();
   history.pushState(null, '', '#certificate'); // so the phone's Back button returns to the list
-  const book = bookList.find((b) => b.id === r?.book)?.title;
+  const book = bookList.find((b) => b.id === r?.book);
   const c = certificateStudio({ name: r?.name || '', mode: r?.mode || 'adults', title: readerTitle(r?.correct || 0), answers: r?.answered || 0, score: r?.score || 0, book }, { staff: true });
   closeStudio = c.close;
   const name = h('input', { type: 'text', maxLength: 60, value: r?.name || '', autocomplete: 'off', oninput: () => c.update({ name: name.value.trim() }) });
@@ -107,7 +107,7 @@ function studio(r) {
   } }, t)));
   app.replaceChildren(h('button', { onclick: () => history.back() }, 'Back to the list'), h('h1', {}, 'Certificate'),
     h('label', {}, 'Name on the certificate', name), h('p', { class: 'note' }, 'Changing the name here changes only this certificate, not the saved answers.'), style,
-    c.canvas, c.err, c.snap, c.flip, h('div', { class: 'actions two' }, c.buttons),
+    c.canvas, c.err, c.snap, c.flip, c.share, h('div', { class: 'actions two' }, c.buttons),
     h('p', { class: 'note' }, 'The photo stays on this device. Save or print the certificate before going back.'));
   scrollTo(0, 0);
   if (!r) name.focus();

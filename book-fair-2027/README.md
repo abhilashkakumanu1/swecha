@@ -22,10 +22,12 @@ npm run db:remote
 npm run deploy
 npx wrangler secret put ADMIN_KEY
 ```
+Live at https://aplibrary.swechaap.org. That domain is in another Cloudflare account, so it arrives through Cloudflare for SaaS
+(a custom hostname on our zone, and a CNAME on theirs). On your own account, change `routes` in `wrangler.jsonc` and `PUBLIC_URL`.
 
 ## Run the stall without internet
 1. While online: `npm install`, and put `ADMIN_KEY=...` in `.dev.vars`.
-2. Set `PUBLIC_URL` in `public/config.js` to the live address so QR codes point there.
+2. Check that `PUBLIC_URL` in `public/config.js` is the live address. QR codes point there.
 3. `npm run stall`. Plays are saved to `stall-data/` on this laptop.
 4. Other stall devices on the same router open `http://<laptop-ip>:8787/?kiosk`.
 5. When online, copy plays to the live site (safe to repeat):
@@ -43,3 +45,6 @@ We store full name, age and answers. Full names show on the TV and leaderboard. 
 The scans in `public/covers/` come from Telugu Wikipedia, the Internet Archive and online bookshops. Rights stay with the publishers.
 Books with `"active": false` are retired from the game but kept so old answers still show their names.
 `coverSource` in `books.json` links each file page. Set `REAL_COVERS = false` in `public/config.js` to use only drawn covers.
+
+## Licence
+GPL-3.0-or-later. Covers, logos, fonts and the QR library have their own terms: see [NOTICE.md](../NOTICE.md).

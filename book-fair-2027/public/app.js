@@ -1,7 +1,7 @@
-import { h, shuffle, COLORS, LABELS, boardTabs, coverOf, credit, realCover } from './common.js';
+import { h, shuffle, COLORS, LABELS, boardTabs, coverOf, credit, logos, realCover } from './common.js';
 import { certificateStudio, readerTitle } from './studio.js';
 
-const GAME_SECONDS = 75, BLUR_ROUNDS = 3;
+const GAME_SECONDS = 75, BLUR_ROUNDS = 3, FEEDBACK_MS = 1000;
 const app = document.getElementById('app');
 const load = (f) => fetch(`/data/${f}.json`).then((r) => r.json());
 const [allBooks, proverbs] = await Promise.all([load('books'), load('proverbs')]);
@@ -26,7 +26,7 @@ const flush = () => (sending = sending.then(async () => {
   for (const [id, play] of Object.entries(queue())) {
     const body = JSON.stringify(play);
     try {
-      const r = await fetch(`/api/sessions/${id}`, { method: 'PUT', body, headers: { 'content-type': 'application/json' } });
+      const r = await fetch(`/api/sessions/${id}`, { method: 'PUT', body, headers: { 'content-type': 'application/json' }, keepalive: true, signal: AbortSignal.timeout(10000) });
       if (!r.ok && r.status !== 400) return;
       const q = queue();
       if (JSON.stringify(q[id]) === body) { delete q[id]; putQueue(q); }
@@ -88,7 +88,7 @@ function home() {
   }
   updateConsent();
   const titles = [['కన్యాశుల్కం', 196], ['బుడుగు', 150], ['వేయిపడగలు', 206], ['మహాప్రస్థానం', 188], ['పంచతంత్రం', 172], ['అమరావతి కథలు', 208], ['మాలపల్లి', 160], ['వేమన', 140, 'lean']];
-  show(
+  show(logos(),
     h('div', { class: 'shelf hero', 'aria-hidden': 'true' }, titles.map(([t, ht, c], i) => h('span', { class: `spine ${c || ''}`, style: `--h:${ht}px;--c:${COLORS[i % COLORS.length]}` }, t))),
     h('div', {}, h('h1', {}, 'మీ పుస్తకాల అర నింపండి'), h('p', {}, '75 సెకన్లలో వీలైనన్ని ప్రశ్నలకు సమాధానం చెప్పండి. అందరికీ సర్టిఫికెట్!', h('span', { class: 'en' }, 'Answer as many questions as you can in 75 seconds. Everyone gets a certificate.'))),
     h('form', { noValidate: true, onsubmit: (e) => {
@@ -139,7 +139,7 @@ function makeQuestions() {
   const covers = shuffle(pool.filter(realCover)).slice(0, BLUR_ROUNDS).map((b) => ({
     ask: 'ఈ ముఖచిత్రం ఏ పుస్తకానిది?', askEn: 'Which book has this cover?', cover: b, answer: b.title,
     after: `${b.titleEn}, ${b.authorEn}`, options: shuffle([b.title, ...pick(b, 'title')]).map(titleOption) }));
-  for (const { cover } of covers) new Image().src = cover.cover; // load early so the blur never waits
+  for (const q of covers) (q.img = new Image()).src = q.cover.cover; // load early so the blur never waits
   const decks = [sametha, covers, story, author].map(shuffle).filter((d) => d.length);
   const out = [];
   while (decks.some((d) => d.length)) for (const d of decks) if (d.length) out.push(d.pop());
@@ -152,8 +152,9 @@ function play() {
   const clock = h('span'), points = h('span', {}, '0'), bar = h('i');
   const shelf = h('div', { class: 'shelf', 'aria-hidden': 'true' });
   const stage = h('section', { style: 'display:grid;gap:1rem' });
+  const result = h('p', { class: 'sr', role: 'status' }); // read aloud by screen readers
   let over = false, next;
-  show(h('div', { class: 'hud' }, clock, points), h('div', { class: 'time' }, bar), stage, shelf);
+  show(h('div', { class: 'hud' }, clock, points), h('div', { class: 'time' }, bar), stage, shelf, result);
   const tick = setInterval(update, 100);
   function update() {
     const left = Math.max(0, endsAt - performance.now());
@@ -170,8 +171,11 @@ function play() {
     if (over) return;
     const q = questions.shift();
     if (!q) return finish();
+    if (q.img && !q.img.naturalWidth) { // cover not here yet on a slow network: try it later, then give up
+      if ((q.tries = (q.tries || 0) + 1) < 4) questions.splice(4, 0, q);
+      return ask();
+    }
     const shown = performance.now();
-    const after = h('p', { class: 'after', role: 'status' });
     const buttons = q.options.map((o) => h('button', { onclick: () => choose(o) }, o.value, o.en && h('span', { class: 'en' }, o.en)));
     function choose(o) {
       if (over) return;
@@ -189,12 +193,12 @@ function play() {
         else if (x === o) buttons[i].classList.add('wrong');
       });
       stage.querySelector('.blurred')?.classList.add('clear');
-      after.textContent = `${right ? 'భలే!' : `సరైన సమాధానం: ${q.answer}.`} ${q.after}`;
-      next = setTimeout(ask, right ? 1000 : 2500);
+      result.textContent = right ? 'భలే!' : `సరైన సమాధానం: ${q.answer}`;
+      next = setTimeout(ask, FEEDBACK_MS);
     }
     stage.replaceChildren(
       h('div', { class: 'question' }, h('p', {}, `${q.ask} / ${q.askEn}`), q.emoji && h('p', { class: 'emoji' }, q.emoji), q.cover && h('div', { class: 'blurred' }, coverOf(q.cover)), q.big && h('p', { class: 'big' }, q.big), q.sub && h('p', { class: 'en' }, q.sub)),
-      h('div', { class: 'options' }, buttons), after);
+      h('div', { class: 'options' }, buttons));
   }
   update(); ask();
 }
@@ -222,12 +226,11 @@ function survey() {
     (done) => [h('h2', {}, 'వీటిలో మీకు తెలిసిన పుస్తకాలు ఏవి?'), h('p', {}, 'తెలిసిన పుస్తకాలన్నింటికీ టిక్ పెట్టండి. / Tick every book you have heard of.'),
       h('div', { class: 'shop' }, mixed(9).map((b) => h('button', { 'aria-pressed': 'false', 'aria-label': `${b.title}, ${b.titleEn}`, onclick: (e) => { s.data.known = toggle(e, s.data.known, b.id); } }, coverOf(b), realCover(b) && h('span', {}, b.title)))), next(done)],
     (done) => {
-      const fav = h('input', { type: 'text', maxLength: 80, list: 'titles', autocomplete: 'off' });
+      const fav = h('input', { type: 'text', maxLength: 80, autocomplete: 'off' });
       const sug = h('input', { type: 'text', maxLength: 80, autocomplete: 'off' });
       return [h('h2', {}, 'మీ మాట'), h('p', {}, 'ఇష్టమైతే రాయండి. / Optional. You can skip these.'),
         h('label', {}, 'మీకు ఇష్టమైన పుస్తకం / Your favourite book', fav),
         h('label', {}, 'గ్రంథాలయంలో ఏ పుస్తకం ఉండాలి? / Suggest a book for the library', sug),
-        h('datalist', { id: 'titles' }, books.map((b) => h('option', { value: b.title }, b.titleEn))),
         next(() => { s.data.favourite = fav.value.trim(); s.data.suggestion = sug.value.trim(); done(); }, 'చక్రం దగ్గరకు వెళ్దాం', 'Go to the book wheel')];
     },
   ];
@@ -305,13 +308,13 @@ function wheel() {
 
 /* ---------- 5. certificate: the photo never leaves this device ---------- */
 function certificate() {
-  const c = certificateStudio({ name: s.name, mode: s.mode, title: readerTitle(s.correct), answers: s.answered, score: s.score, book: s.book?.title });
+  const c = certificateStudio({ name: s.name, mode: s.mode, title: readerTitle(s.correct), answers: s.answered, score: s.score, book: s.book });
   const rate = h('section', {}, h('h2', {}, 'ఆట ఎలా ఉంది?'), h('p', {}, 'How was the game?'), h('div', { class: 'chips' }, Object.entries(LABELS.feedback).map(([v, [te, en]]) => h('button', { onclick: () => {
     s.data.feedback = v; save(); rate.replaceChildren(h('p', {}, 'ధన్యవాదాలు! / Thank you!'));
   } }, te, h('span', { class: 'en' }, en)))));
   const board = h('section');
   show(h('h2', {}, `అభినందనలు, ${s.name}!`), h('p', {}, `${s.answered} సమాధానాలు, ${s.score} పాయింట్లు. / ${s.answered} answers, ${s.score} points.`),
-    c.canvas, c.err, c.snap,
+    c.canvas, c.err, c.snap, c.share,
     h('div', { class: 'actions two' }, c.buttons,
       h('button', { onclick: home }, 'కొత్త ఆట', h('span', { class: 'en' }, 'Next player'))),
     h('p', { class: 'en' }, 'మీ ఫోటో ఈ ఫోన్ లేదా కంప్యూటర్‌లోనే ఉంటుంది. / Your photo stays on this device. We do not upload or keep it.'), rate, board, pointsNote());
