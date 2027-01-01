@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Paper activity poster | Swecha</title><link rel="stylesheet" href="/app.css">
+<style>
+@page { size: A3 portrait; margin: 0; }
+body { background: #ddd; } .bar { text-align: center; padding: 1rem; }
+.sheet { --u: min(1vw, 9px); width: calc(100 * var(--u)); height: calc(141.2 * var(--u)); margin: auto; background: var(--ground); display: flex; flex-direction: column; gap: calc(1.2 * var(--u)); padding: calc(2.4 * var(--u)) calc(4 * var(--u)) 0; overflow: hidden; font-size: calc(1.6 * var(--u)); line-height: 1.28; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet h1 { font-size: calc(6.6 * var(--u)); line-height: 1.15; } .sheet h2 { font-size: calc(2.3 * var(--u)); } .sheet small { font-size: calc(1.3 * var(--u)); line-height: 1.2; }
+.sheet section { background: #fff; padding: calc(1 * var(--u)) calc(2 * var(--u)); border-left: calc(1.2 * var(--u)) solid var(--c); }
+.sheet ol { padding: 0; list-style: none; } .q { display: grid; grid-template-columns: 1fr 1fr; gap: calc(.7 * var(--u)) calc(3 * var(--u)); margin: calc(.8 * var(--u)) 0; }
+.q li { display: grid; grid-template-columns: calc(2.8 * var(--u)) 1fr; } .q li > b, .match b { font-family: var(--display); font-weight: 400; }
+.bank { background: var(--soft); padding: calc(.7 * var(--u)) calc(1.2 * var(--u)); } .bank span { display: inline-block; margin-right: calc(2 * var(--u)); font-family: var(--display); }
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(8 * var(--u)); margin-top: calc(.6 * var(--u)); } .match li { padding: calc(.35 * var(--u)) 0; border-bottom: 1px solid var(--soft); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: calc(1.5 * var(--u)); }
+.dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: calc(.8 * var(--u)); margin-top: calc(.8 * var(--u)); } .dots div { border: calc(.25 * var(--u)) solid var(--ink); height: calc(8.2 * var(--u)); text-align: center; } .dots b { display: block; background: var(--ink); color: #fff; font: calc(1.55 * var(--u))/1.9 var(--display); white-space: nowrap; }
+.answers { transform: rotate(180deg); background: #fff; padding: calc(1 * var(--u)) calc(2 * var(--u)); font-size: calc(1.35 * var(--u)); }
+.end { margin: auto calc(-4 * var(--u)) 0; background: var(--ink); color: #fff; padding: calc(1.1 * var(--u)) calc(4 * var(--u)); text-align: center; font-size: calc(1.6 * var(--u)); }
+@media print { .bar { display: none; } body { background: none; } .sheet { --u: 2.97mm; height: 419mm; } }
+</style></head><body>
+<p class="bar"><button class="ink" onclick="print()">Print or save as PDF (A3)</button></p>
+<article class="sheet">
+<header><h1>తెలుగు పుస్తకాల ఆట</h1><p>ఫోన్ అవసరం లేదు! చదవండి, ఆలోచించండి, సరైన సమాధానానికి ఒక పాయింటు వేసుకోండి. సమాధానాలు కింద తలకిందులుగా ఉన్నాయి.<br><small>No phone needed. Read, think, and give yourself 1 point for each right answer. Answers are upside down at the bottom.</small></p></header>
+<section style="--c:var(--red)"><h2>1. సామెతలు పూర్తి చేయండి</h2><small>Complete the proverbs with words from the box.</small><ol class="q" id="prov"></ol><p class="bank" id="bank"></p></section>
+<section style="--c:var(--green)"><h2>2. పుస్తకాన్ని రచయితతో జతచేయండి</h2><small>Match each book to its author.</small><div class="match"><ol id="titles"></ol><ol id="authors"></ol></div></section>
+<section style="--c:#c4540a"><h2>3. ఇది ఏ పుస్తకం?</h2><small>Name the book from the clue.</small><ol class="q" id="clues"></ol></section>
+<section style="--c:#8a2a6b"><h2>4. మీరు చదివిన పుస్తకాలకు చుక్క పెట్టండి</h2><small>Put a dot in the box of every book you have read. Use the pen or stickers at the stall.</small><div class="dots" id="dots"></div></section>
+<div class="cols"><section style="--c:var(--ink)"><h2>మీ స్కోరు ఎంత? (18కి)</h2><p>0-6 పుస్తక నేస్తం, 7-12 కథా ప్రేమి, 13-18 సాహితీ రత్నం<br><small>Friend of books, Story lover, Gem of literature</small></p></section>
+<section style="--c:var(--sky)"><h2>ఇప్పుడు ఏం చేయాలి?</h2><p>మీ స్కోరును మా స్టాల్‌లో చెప్పండి.<br><small>Tell us your score at the stall and pick the next book you will read.</small></p></section></div>
+<div class="answers" id="answers"></div>
+<p class="end">37వ విజయవాడ పుస్తక మహోత్సవం, 1 to 11 January 2027<br>Built for Andhra Pradesh Public Libraries with love by Swecha Andhra Pradesh</p>
+</article><script type="module">
+import { h } from '/common.js';
+const [books, proverbs] = await Promise.all(['books', 'proverbs'].map((f) => fetch(`/data/${f}.json`).then((r) => r.json())));
+const $ = (id) => document.getElementById(id), B = Object.fromEntries(books.map((b) => [b.id, b])), A = 'ABCDEF';
+const prov = ['రచ్చ', 'అమృతం', 'తొణకదు', 'మద్దెల', 'కొండలైనా', 'కాకికి', 'ఆకులు', 'మహాబలం'].map((a) => proverbs.find((p) => p.answer === a));
+$('prov').append(...prov.map((p, i) => h('li', {}, h('b', {}, `${i + 1}.`), h('span', {}, p.text.replace('___', '__________')))));
+$('bank').append(...[4, 7, 1, 6, 0, 3, 5, 2].map((i) => h('span', {}, prov[i].answer)));
+const pairs = ['kanyasulkam', 'mahaprasthanam', 'veyi-padagalu', 'gabbilam', 'barrister-parvateesam', 'malapalli'], order = [3, 5, 0, 4, 1, 2];
+$('titles').append(...pairs.map((id, i) => h('li', {}, h('b', {}, `${i + 1}. ${B[id].title}`), ' ', h('small', {}, B[id].titleEn))));
+$('authors').append(...order.map((k, i) => h('li', {}, h('b', {}, `${A[i]}. ${B[pairs[k]].author}`), ' ', h('small', {}, B[pairs[k]].authorEn))));
+const clues = ['akbar-birbal', 'betala', 'amaravati-kathalu', 'amma'];
+$('clues').append(...clues.map((id, i) => h('li', {}, h('b', {}, `${i + 1}.`), h('span', {}, B[id].clue, h('br'), h('small', {}, B[id].clueEn), ' ______________'))));
+$('dots').append(...['tenali', 'akbar-birbal', 'chandamama', 'vemana', 'panchatantram', 'budugu', 'kanyasulkam', 'mahaprasthanam', 'veyi-padagalu', 'amaravati-kathalu', 'maidanam', 'gabbilam'].map((id) => h('div', {}, h('b', {}, B[id].title.replace('తెనాలి రామకృష్ణ కథలు', 'తెనాలి రామకృష్ణ').replace('అక్బర్ బీర్బల్ కథలు', 'అక్బర్ బీర్బల్')))));
+$('answers').append(h('p', {}, 'సమాధానాలు / Answers. 1: ' + prov.map((p, i) => `${i + 1} ${p.answer}`).join(', ') + '. 2: ' + pairs.map((_, i) => `${i + 1}${A[order.indexOf(i)]}`).join(', ') + '. 3: ' + clues.map((id, i) => `${i + 1} ${B[id].title}`).join(', ') + '.'));
+</script></body></html>
