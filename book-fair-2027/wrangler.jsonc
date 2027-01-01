@@ -2,6 +2,11 @@
   "name": "swecha-book-fair",
   "account_id": "d98d72bcf314730da702a1838688614e",
   "main": "src/worker.js",
+  "workers_dev": true, // printed QR codes use the workers.dev address, so it must stay on
+  "routes": [
+    { "pattern": "aplibrary.swechaap.org/*", "zone_name": "abhilashkakumanu.com" },
+    { "pattern": "aplibrary-origin.abhilashkakumanu.com/*", "zone_name": "abhilashkakumanu.com" }
+  ],
   "compatibility_date": "2026-03-01",
   "assets": {
     "directory": "./public",
