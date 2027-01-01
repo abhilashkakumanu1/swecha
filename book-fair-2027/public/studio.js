@@ -1,6 +1,6 @@
 // The certificate with its camera, photo, save and print buttons. Used by the game and the admin page.
-import { h } from './common.js';
-import { drawCertificate, fontsReady } from './certificate.js';
+import { h, siteUrl } from './common.js';
+import { drawCertificate, readyToDraw } from './certificate.js';
 
 export const readerTitle = (n) => (n >= 9 ? ['సాహితీ రత్నం', 'Gem of literature'] : n >= 5 ? ['కథా ప్రేమి', 'Story lover'] : ['పుస్తక నేస్తం', 'Friend of books']);
 
@@ -56,20 +56,36 @@ export function certificateStudio(info, { staff = false } = {}) {
     try { const picked = await createImageBitmap(file.files[0], { imageOrientation: 'from-image' }); stopCamera(); photo = picked; err.textContent = ''; firstText(); draw(); }
     catch { err.textContent = 'ఆ ఫోటో తెరుచుకోలేదు. / That photo did not open. Try a JPG or PNG.'; }
   } });
-  const download = async () => {
+  const picture = async () => {
     if (stream) takePhoto();
-    const f = new File([await new Promise((r) => canvas.toBlob(r, 'image/png'))], 'book-festival-certificate.png', { type: 'image/png' });
-    if (!sessionStorage.kiosk && navigator.canShare?.({ files: [f] })) {
-      try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
-    }
+    return new File([await new Promise((r) => canvas.toBlob(r, 'image/png'))], 'book-festival-certificate.png', { type: 'image/png' });
+  };
+  const sheet = async (data) => { // true once the phone's own share sheet has dealt with it
+    if (sessionStorage.kiosk || !navigator.canShare?.(data)) return false;
+    try { await navigator.share(data); return true; } catch (e) { return e.name === 'AbortError'; }
+  };
+  const iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const save = async () => {
+    const f = await picture();
+    if (iPhone && await sheet({ files: [f] })) return; // the only way into Photos on an iPhone
     const a = h('a', { href: URL.createObjectURL(f), download: f.name });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
-  fontsReady().then(draw);
+  const invite = (staff ? 'విజయవాడ పుస్తక మహోత్సవం నుంచి మీ సర్టిఫికెట్! తెలుగు పుస్తకాల ఆట: ' : 'విజయవాడ పుస్తక మహోత్సవంలో తెలుగు పుస్తకాల ఆట ఆడాను, సర్టిఫికెట్ వచ్చింది! మీరూ ఆడండి: ') + siteUrl();
+  const share = async () => {
+    const f = await picture();
+    if (await sheet({ files: [f], text: invite }) || await sheet({ files: [f] })) return;
+    // No share sheet here (most computers): a link cannot carry a picture, so send the text and say what to do
+    err.textContent = 'సర్టిఫికెట్ సేవ్ చేసి, వాట్సాప్‌లో జోడించండి. / WhatsApp opens with a message. Save the certificate and attach it there.';
+    open(`https://wa.me/?text=${encodeURIComponent(invite)}`, '_blank', 'noopener');
+  };
+  readyToDraw().then(draw);
   return {
     canvas, err, snap, flip,
+    // Hidden on stall computers, where it would share from the stall's own accounts
+    share: sessionStorage.kiosk ? '' : h('button', { class: 'share', onclick: share }, ...both('స్నేహితులతో పంచుకోండి', 'Share on WhatsApp, Instagram and more')),
     buttons: [h('div', { style: 'display:grid;position:relative' }, file, h('label', { class: 'button', htmlFor: 'photo' }, ...both('ఫోటో ఎంచుకోండి', 'Choose a photo'))),
-      h('button', { class: 'ink', onclick: download }, ...both('సేవ్ చేసుకోండి', 'Save certificate')),
+      h('button', { class: 'ink', onclick: save }, ...both('సేవ్ చేసుకోండి', 'Save certificate')),
       h('button', { onclick: () => { if (stream) takePhoto(); print(); } }, ...both('ప్రింట్', 'Print'))],
     update: (changes) => { Object.assign(info, changes); canvas.setAttribute('aria-label', `Certificate for ${info.name}`); draw(); },
     close: () => { left = true; stopCamera(); },

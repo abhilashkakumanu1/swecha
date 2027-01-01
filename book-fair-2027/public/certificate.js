@@ -1,8 +1,15 @@
 const INK = '#1d2466', RED = '#d3223b', GREEN = '#0f7b4f', YELLOW = '#ffc21a', SKIN = '#c98a5b', WOOD = '#8a3b1e';
 
-export const fontsReady = () => Promise.all(['Ramabhadra', 'Mandali'].flatMap((f) => [document.fonts.load(`40px ${f}`, 'అ'), document.fonts.load(`40px ${f}`, 'A')])).catch(() => {});
+// Drawn in the top corners. A logo that did not load is left out rather than blocking the certificate
+const logo = (file) => Object.assign(new Image(), { src: `/logos/${file}.webp` });
+const LOGOS = [logo('ap-libraries'), logo('swecha-ap')];
 
-// p: { name, mode, title, answers, score, book, photo }. photo is anything drawable with width and height.
+export const readyToDraw = () => Promise.all([
+  ...LOGOS.map((i) => i.decode().catch(() => {})),
+  ...['Ramabhadra', 'Mandali'].flatMap((f) => ['అ', 'A'].map((c) => document.fonts.load(`40px ${f}`, c).catch(() => {}))),
+]);
+
+// p: { name, mode, title, answers, score, book, photo }. book is an entry from books.json. photo is anything drawable with width and height.
 export function drawCertificate(canvas, p) {
   const c = canvas.getContext('2d'), W = 1080, H = 1440, kids = p.mode === 'kids', main = kids ? GREEN : RED;
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -29,7 +36,12 @@ export function drawCertificate(canvas, p) {
   tooth(34, H - 80, (o, s) => { c.moveTo(39, 40 + o); c.lineTo(72, 40 + o + s / 2); c.lineTo(39, 40 + o + s); c.moveTo(W - 39, 40 + o); c.lineTo(W - 72, 40 + o + s / 2); c.lineTo(W - 39, 40 + o + s); });
   c.strokeStyle = YELLOW; c.lineWidth = 8; c.strokeRect(20, 20, W - 40, H - 40);
 
-  write('ప్రశంసా పత్రం', 150, 96, INK);
+  LOGOS.forEach((img, i) => {
+    if (!img.naturalWidth) return;
+    const w = [122, 196][i], ht = (w * img.naturalHeight) / img.naturalWidth;
+    c.drawImage(img, i ? W - 92 - w : 92, 158 - ht / 2, w, ht);
+  });
+  write('ప్రశంసా పత్రం', 150, 96, INK, 'Ramabhadra', 540);
   write('Certificate of appreciation', 228, 34, INK, 'Mandali');
 
   // Picture on the shelf
@@ -51,12 +63,15 @@ export function drawCertificate(canvas, p) {
   const tw = c.measureText(p.title[0]).width + 110;
   c.fillStyle = main; c.beginPath(); c.moveTo(W / 2 - tw / 2, 960); c.lineTo(W / 2 + tw / 2, 960); c.lineTo(W / 2 + tw / 2 - 24, 1002); c.lineTo(W / 2 + tw / 2, 1044); c.lineTo(W / 2 - tw / 2, 1044); c.lineTo(W / 2 - tw / 2 + 24, 1002); c.fill();
   write(p.title[0], 1003, 52, '#fff');
-  if (!p.answers) write('తెలుగు పుస్తకాల ఆటలో ఉత్సాహంగా పాల్గొన్నందుకు', 1120, 38, INK, 'Mandali');
-  else write('తెలుగు పుస్తకాల ఆటలో ఉత్సాహంగా పాల్గొని', 1095, 38, INK, 'Mandali');
-  if (p.answers) write(`${p.answers} ప్రశ్నలకు సమాధానాలు ఇచ్చి, ${p.score} పాయింట్లు సాధించినందుకు`, 1145, 38, INK, 'Mandali');
-  if (p.book) write(`నేను చదవబోయే పుస్తకం: ${p.book}`, 1205, 38, main);
-  write('37వ విజయవాడ పుస్తక మహోత్సవం, జనవరి 2027', 1278, 32, INK, 'Mandali');
-  write('A.P. Public Libraries & Swecha Andhra Pradesh', 1325, 30, INK, 'Mandali');
+  if (!p.answers) write('తెలుగు పుస్తకాల ఆటలో ఉత్సాహంగా పాల్గొన్నందుకు', 1110, 38, INK, 'Mandali');
+  else write('తెలుగు పుస్తకాల ఆటలో ఉత్సాహంగా పాల్గొని', 1088, 38, INK, 'Mandali');
+  if (p.answers) write(`${p.answers} ప్రశ్నలకు సమాధానాలు ఇచ్చి, ${p.score} పాయింట్లు సాధించినందుకు`, 1136, 38, INK, 'Mandali');
+  if (p.book) {
+    write(`నేను చదవబోయే పుస్తకం: ${p.book.title}`, 1192, 38, main);
+    if (!['జానపద కథలు', 'చందమామ పత్రిక'].includes(p.book.author)) write(`రచయిత: ${p.book.author}`, 1238, 34, main, 'Mandali');
+  }
+  write('37వ విజయవాడ పుస్తక మహోత్సవం, జనవరి 2027', 1294, 32, INK, 'Mandali');
+  write('A.P. Public Libraries & Swecha Andhra Pradesh', 1336, 30, INK, 'Mandali');
 
   function reader() { // cartoon child with the visitor's face
     c.fillStyle = RED; c.beginPath(); c.moveTo(390, 560); c.lineTo(690, 560); c.lineTo(770, 868); c.lineTo(310, 868); c.fill();

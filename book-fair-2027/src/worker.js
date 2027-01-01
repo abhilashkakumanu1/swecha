@@ -51,7 +51,7 @@ async function saveSession(request, env, id) {
   // Only the stall-laptop sync may backdate a play or carry its hidden flag over.
   const created = admin && Number(s.createdAt) > 0 ? Number(s.createdAt) : now;
   const hidden = admin && s.hidden ? 1 : 0;
-  const answered = int(s.answered, 0, 60);
+  const answered = int(s.answered, 0, 150);
   const correct = int(s.correct, 0, answered);
   const score = int(s.score, 0, correct * 150 + (answered - correct) * 5);
 

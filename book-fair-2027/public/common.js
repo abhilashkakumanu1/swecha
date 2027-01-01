@@ -1,6 +1,9 @@
 import qrcode from './vendor/qrcode.mjs';
 import { PUBLIC_URL, REAL_COVERS } from './config.js';
 
+// Phones block the camera on plain http. The offline stall laptop has no https, so only the public address is moved
+if (location.protocol === 'http:' && location.host === new URL(PUBLIC_URL || location.href).host && PUBLIC_URL) location.replace(location.href.replace('http:', 'https:'));
+
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -28,8 +31,9 @@ export const shuffle = (a) => {
 export const COLORS = ['#d3223b', '#1d2466', '#0f7b4f', '#c4540a', '#8a2a6b', '#1c6ea4'];
 export const realCover = (b) => (REAL_COVERS && b.cover) || null;
 export const coverOf = (b) => realCover(b)
-  ? h('img', { class: 'cover', src: b.cover, alt: '' })
-  : h('div', { class: 'cover drawn', 'aria-hidden': 'true', style: `--c:${COLORS[b.id.length % COLORS.length]}` }, h('b', {}, b.title), h('span', {}, b.author));
+  ? h('img', { class: 'cover', src: b.cover, alt: '', onerror: (e) => e.target.replaceWith(drawnCover(b)) }) // no internet, no picture
+  : drawnCover(b);
+const drawnCover = (b) => h('div', { class: 'cover drawn', 'aria-hidden': 'true', style: `--c:${COLORS[b.id.length % COLORS.length]}` }, h('b', {}, b.title), h('span', {}, b.author));
 export const BOARDS = { kids: ['పిల్లలు', 'Kids, up to 14'], adults: ['పెద్దలు', 'Adults, 15 and over'] };
 export const boardList = (top) => top.length
   ? h('ol', { class: 'board' }, top.map((p, i) => h('li', {}, h('b', {}, String(i + 1)), h('span', {}, p.name), h('b', {}, String(p.score)))))
@@ -44,6 +48,7 @@ export function boardTabs(data, mode = 'kids') {
   pick(mode);
   return h('div', { class: 'tabbed' }, h('div', { class: 'tabs' }, tabs), list);
 }
+export const logos = () => h('header', { class: 'logos' }, h('img', { src: '/logos/ap-libraries.webp', alt: 'Andhra Pradesh Public Libraries' }), h('img', { src: '/logos/swecha-ap.webp', alt: 'Swecha Andhra Pradesh' }));
 export const credit = (linked = true) => {
   const link = (href, t) => (linked ? h('a', { href, target: '_blank', rel: 'noopener' }, t) : t);
   return h('footer', {}, 'Built for ', link('https://publiclibraries.ap.gov.in/', 'Andhra Pradesh Public Libraries'), ' with love by ', link('https://www.swechaap.org/', 'Swecha Andhra Pradesh'));
