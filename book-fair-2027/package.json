@@ -1,6 +1,7 @@
 {
   "name": "swecha-book-fair",
   "private": true,
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "db:local": "wrangler d1 migrations apply swecha-book-fair --local --persist-to stall-data",
