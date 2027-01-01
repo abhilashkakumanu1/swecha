@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="te"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Live shelves | Swecha</title><link rel="stylesheet" href="/app.css">
+<style>
+/* Phones and upright screens: everything stacked, page scrolls */
+main { width: min(100%, 900px); gap: 1.8rem; }
+#boards { display: grid; gap: 1.2rem; margin: .8rem 0 1.4rem; align-items: start; } #boards > section { min-width: 0; }
+#boards h2 { font-size: 1.5rem; } .spine { --h: 80%; }
+.join { display: grid; gap: .8rem; justify-items: center; text-align: center; }
+#qr { width: min(70vw, 320px); } #qr img { width: 100%; aspect-ratio: 1; display: block; background: #fff; }
+@media (min-width: 600px) { #boards { grid-template-columns: 1fr 1fr; } }
+/* Laptops and TVs: one screen, no scrolling. --u grows with whichever of width and height is tighter */
+@media (min-width: 900px) and (min-height: 540px) and (orientation: landscape) {
+  body { --u: min(1vw, 1.78vh); height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+  main { flex: 1; min-height: 0; width: 100%; padding: calc(2 * var(--u)) calc(3 * var(--u)) 0; grid-template-columns: 2.6fr 1fr; grid-template-rows: minmax(0, 1fr); gap: calc(3 * var(--u)); align-items: center; }
+  main > section:first-child { height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-size: calc(4.2 * var(--u)); } .join h1 { font-size: calc(3.4 * var(--u)); }
+  #boards { gap: calc(2 * var(--u)); margin: calc(.8 * var(--u)) 0 calc(1.5 * var(--u)); } #boards h2 { font-size: calc(2.3 * var(--u)); } #boards p { font-size: calc(1.3 * var(--u)); }
+  .board { font-size: calc(1.75 * var(--u)); } .board li { padding: calc(.5 * var(--u)) calc(.9 * var(--u)); gap: calc(.5 * var(--u)); min-height: calc(3.7 * var(--u)); grid-template-columns: 1.2em minmax(0, 1fr) auto; }
+  .board span:nth-child(2) { white-space: nowrap; line-height: 2; margin: -.3em 0; overflow: hidden; text-overflow: ellipsis; }
+  .shelf { flex: 0 1 calc(12 * var(--u)); min-height: 0; } .spine { flex: 1 1 0; }
+  .join { gap: calc(1.2 * var(--u)); font-size: calc(1.6 * var(--u)); } #qr { width: min(100%, calc(29 * var(--u))); }
+  footer { font-size: max(.8rem, var(--u)); padding: calc(.8 * var(--u)); }
+}
+</style></head><body><main>
+<section><h1>ఈ రోజు అత్యధిక స్కోర్లు</h1><div id="boards"></div><div class="shelf" id="shelf" aria-hidden="true"></div></section>
+<section class="join"><h1>మీరూ ఆడండి!</h1><div id="qr"></div><p>స్కాన్ చేసి మీ ఫోన్‌లో ఆడండి.<br>Scan to play on your phone. It takes 3 minutes and everyone gets a certificate.</p></section>
+</main><script type="module">
+import { h, qrImage, siteUrl, boardList, BOARDS, COLORS, credit } from '/common.js';
+const $ = (id) => document.getElementById(id);
+$('qr').append(qrImage(siteUrl()));
+for (let i = 0; i < 28; i++) $('shelf').append(h('i', { class: 'spine', style: `--h:${60 + (i * 17) % 38}%;--c:${COLORS[i % COLORS.length]}` }));
+// On the one-screen layout a long name gets smaller letters before it is cut short
+function fitNames() {
+  for (const n of document.querySelectorAll('.board span')) {
+    n.style.fontSize = '';
+    if (n.scrollWidth > n.clientWidth) n.style.fontSize = Math.max(0.65, (n.clientWidth / n.scrollWidth) * 0.98) + 'em';
+  }
+}
+addEventListener('resize', fitNames);
+document.fonts.ready.then(fitNames);
+async function refresh() {
+  try {
+    const b = await (await fetch('/api/leaderboard')).json();
+    $('boards').replaceChildren(...Object.entries(BOARDS).map(([mode, [te, en]]) => h('section', {}, h('h2', {}, te), h('p', {}, en), boardList(b[mode]))));
+    fitNames();
+  } catch { /* keep the last board on screen until the network is back */ }
+}
+document.querySelector('main').after(credit());
+refresh(); setInterval(refresh, 5000);
+</script></body></html>

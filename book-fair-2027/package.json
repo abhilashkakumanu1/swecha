@@ -1,0 +1,19 @@
+{
+  "name": "swecha-book-fair",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:local": "wrangler d1 migrations apply swecha-book-fair --local --persist-to stall-data",
+    "db:remote": "wrangler d1 migrations apply swecha-book-fair --remote",
+    "stall": "npm run db:local && wrangler dev --ip 0.0.0.0 --port 8787 --persist-to stall-data",
+    "deploy": "wrangler deploy",
+    "sync": "node scripts/sync.mjs",
+    "test": "node scripts/check-data.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/mandali": "^5.0.0",
+    "@fontsource/ramabhadra": "^5.0.0",
+    "qrcode-generator": "^2.0.4",
+    "wrangler": "^4.81.0"
+  }
+}
