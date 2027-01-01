@@ -71,7 +71,13 @@ export function certificateStudio(info, { staff = false } = {}) {
     const a = h('a', { href: URL.createObjectURL(f), download: f.name });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
   };
-  const invite = (staff ? 'విజయవాడ పుస్తక మహోత్సవం నుంచి మీ సర్టిఫికెట్! తెలుగు పుస్తకాల ఆట: ' : 'విజయవాడ పుస్తక మహోత్సవంలో తెలుగు పుస్తకాల ఆట ఆడాను, సర్టిఫికెట్ వచ్చింది! మీరూ ఆడండి: ') + siteUrl();
+  const invite = `${staff ? 'విజయవాడ పుస్తక మహోత్సవం నుంచి మీ సర్టిఫికెట్!' : 'విజయవాడ పుస్తక మహోత్సవంలో తెలుగు పుస్తకాల ఆట ఆడాను, సర్టిఫికెట్ వచ్చింది!'} 🎉
+
+మీరూ పుస్తక మహోత్సవానికి రండి! 📚
+జనవరి 1 నుంచి 11 వరకు, డా. బి.ఆర్. అంబేడ్కర్ స్మృతి వనం, ఎం.జి. రోడ్, విజయవాడ
+Come to the Vijayawada Book Festival, 1 to 11 January!
+
+ఆట ఆడండి / Play the game: ${siteUrl()}`;
   const share = async () => {
     const f = await picture();
     if (await sheet({ files: [f], text: invite }) || await sheet({ files: [f] })) return;
